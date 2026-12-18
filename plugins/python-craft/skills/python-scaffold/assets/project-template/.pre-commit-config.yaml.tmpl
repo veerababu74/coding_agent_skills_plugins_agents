@@ -1,12 +1,12 @@
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.8.4
+    rev: v0.17.8
     hooks:
       - id: ruff
         args: [--fix]
       - id: ruff-format
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: end-of-file-fixer
       - id: trailing-whitespace
@@ -25,6 +25,12 @@ repos:
       - id: design-check
         name: design check (SOLID)
         entry: uv run python tools/design_check.py
+        language: system
+        types: [python]
+        files: ^src/
+      - id: security-check
+        name: security check (web/crypto)
+        entry: uv run python tools/security_check.py
         language: system
         types: [python]
         files: ^src/

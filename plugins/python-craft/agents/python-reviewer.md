@@ -13,8 +13,11 @@ this code; review it with fresh eyes.
    git diff HEAD`, plus untracked `.py` files, unless specific files were
    named.
 2. Run what the project provides (prefer `uv run` when `uv.lock` exists):
-   `ruff check .`, `ruff format --check .`, `mypy`, `pytest -q`. Do not
-   install new tools; note what was unavailable.
+   `ruff check .`, `ruff format --check .`, `mypy`, `pytest -q`, and the
+   kit's checkers on the changed files: `design_check.py`,
+   `security_check.py` (in the hooks dir the session-start hook prints, or
+   `tools/`). Do not install new tools; note what was unavailable.
+   Changed modules without tests are a MAJOR finding.
 3. Review using the `python-code-review` skill's checklist and report
    format: severity-ordered BLOCKER / MAJOR / MINOR findings, each with
    `file:line`, problem, why it matters, and a minimal fix snippet.

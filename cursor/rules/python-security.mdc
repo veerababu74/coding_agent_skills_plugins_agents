@@ -1,0 +1,24 @@
+---
+description: Python security rules - input validation, authz, injection, passwords, JWT, secrets, framework settings
+globs: **/*.py
+alwaysApply: false
+---
+
+# Python security (full guide: python-security skill)
+
+- Validate every external input at the edge with typed schemas (`extra="forbid"`, length/range limits).
+- Authorize every object access: query scoped to the caller; 404 for other users' objects.
+- SQL: bound parameters only, never f-strings/concatenation/`.format()` (PCS106).
+- No `shell=True`, `eval`/`exec`, `pickle`/`yaml.load` on untrusted data.
+- Explicit input/output fields; never `fields = "__all__"` (PCS109); server-owned fields read-only.
+- Passwords: argon2/bcrypt, never md5/sha* (PCS107). Tokens: `secrets` (PCS111).
+  Compare secrets with `hmac.compare_digest` (PCS108).
+- JWT: `jwt.decode(token, key, algorithms=[...], audience=..., issuer=...)` (PCS102).
+- Secrets from env/secret manager via typed settings; never in code or logs (PCS110).
+- Errors to clients are generic problem+json; details only in logs (PCS112).
+- CORS: explicit origins with credentials (PCS101). Django: `DEBUG=False`, explicit
+  `ALLOWED_HOSTS` (PCS103), keep CSRF (PCS104). `mark_safe` only on constants (PCS105).
+- Outbound HTTP: always a timeout; allow-list hosts for user-supplied URLs (SSRF).
+- Uploads: generated names, size/type limits, paths resolved inside a base dir.
+- Check: `python tools/security_check.py src` and `ruff check --select S .`.
+  Silence a verified false positive only with `# security: ignore[PCSxxx] <reason>`.

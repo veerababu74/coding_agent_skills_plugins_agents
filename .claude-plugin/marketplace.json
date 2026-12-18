@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Production-grade Python: SOLID, design patterns, clean architecture.",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "plugins": [
     {
       "name": "python-craft",
       "source": "./plugins/python-craft",
       "description": "Production-grade Python where every class and function follows SOLID and the right design pattern, enforced by an automatic design checker after each edit. 7 skills (incl. REST APIs for FastAPI/Flask/Django, logging, docs), 8 sub-agents, 7 quality and safety hooks.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "category": "development",
       "keywords": [
         "python",

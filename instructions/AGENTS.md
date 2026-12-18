@@ -9,8 +9,9 @@ developer can understand quickly, change safely, and scale without rewrites.
 2. For non-trivial work, state the design in a few lines before coding:
    responsibilities, layer of each, Protocols between them, pattern (if any) and why.
 3. Write code + tests together.
-4. Before finishing, run and fix: `ruff format . && ruff check --fix . && mypy . && pytest -q`
-   and `python tools/design_check.py src` (prefix with `uv run` if the project uses uv).
+4. Before finishing, run and fix: `ruff format . && ruff check --fix . && mypy . && pytest -q`,
+   `python tools/design_check.py src` and `python tools/security_check.py src`
+   (prefix with `uv run` if the project uses uv).
 5. Summarise what changed, design decisions, and anything not done.
 
 ## Architecture
@@ -98,13 +99,41 @@ inheritance (max 2 levels). No Singletons, no Service Locator.
 - Integration tests for each adapter against real infrastructure.
 - One behaviour per test, AAA layout, `test_<unit>_<behaviour>_<condition>` names.
 - Every bug fix starts with a failing test. Coverage floor 85%.
+- New or changed modules ship with tests in the same change (the stop gate checks).
+- Contract tests for every Protocol with several implementations; hypothesis for invariants.
+- API tests cover 401/404/422 and the problem+json error body, not only the happy path.
+
+## Dependencies (latest versions, never from memory)
+- Before adding or upgrading a library, look up its current release:
+  `python3 <hooks-dir>/dependency_check.py --latest <pkg>` or `uv add <pkg>`. Never type a
+  version number you remember; training data is out of date.
+- Declare floors (`name>=X.Y`), commit `uv.lock`; read the migration guide for major upgrades.
+- No known-vulnerable versions: `dependency_check.py` and `pip-audit` must be clean.
+- Use the library's current API (e.g. Pydantic v2, SQLAlchemy 2.x, FastAPI `lifespan`).
+
+## Security
+- Validate all input at the edge with typed schemas (`extra="forbid"`, limits).
+- Authorize every object access (query scoped to the caller); explicit input/output fields.
+- Bound SQL parameters; no `shell=True`, `eval`, `pickle`/`yaml.load` on untrusted data.
+- Passwords: argon2/bcrypt. Tokens: `secrets`. Compare secrets with `hmac.compare_digest`.
+- JWT: verify signature, pin algorithms, check exp/aud/iss.
+- Secrets from env/secret manager only; never in code or logs. Errors to clients leak nothing.
+- CORS explicit origins; Django `DEBUG=False`, explicit `ALLOWED_HOSTS`, CSRF on.
+- Enforced by `security_check.py` (PCS codes) and ruff `S` rules on every edit.
+
+## Fixing existing code
+Code that isn't written properly is fixed with the `python-fix` workflow: run
+`quality_report.py`, add characterisation tests, fix in order security -> dependencies ->
+tests -> missing tests -> design -> types -> style, re-run until green, report before/after.
 
 ## Skills and agents
 Detailed guidance lives in the skills `python-production-code` (references on SOLID,
 patterns, architecture, testing), `python-rest-api` (FastAPI, Flask and Django guides),
-`python-logging`, `python-docs-comments`, `python-code-review`, `python-refactor` and
+`python-logging`, `python-docs-comments`, `python-testing`, `python-security`,
+`python-dependencies`, `python-code-review`, `python-refactor`, `python-fix` and
 `python-scaffold`. Load the relevant one for any substantial task.
 
 Sub-agents (where supported): `python-architect` and `api-designer` (design first),
-`test-engineer`, `docs-writer`, `debugger`, and the reviewers `python-reviewer`,
+`test-engineer`, `docs-writer`, `debugger`, `quality-fixer` (fixes existing code end to
+end), and the reviewers `python-reviewer`,
 `api-reviewer` and `security-auditor`.

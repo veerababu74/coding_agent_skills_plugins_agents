@@ -1,6 +1,6 @@
 {
   "name": "python-craft",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Production-grade Python where every class and function follows SOLID and the right design pattern, enforced by an automatic design checker after each edit. 7 skills (incl. REST APIs for FastAPI/Flask/Django, logging, docs), 8 sub-agents, 7 quality and safety hooks.",
   "author": {
     "name": "python-craft-kit maintainers"

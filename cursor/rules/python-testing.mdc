@@ -16,3 +16,11 @@ alwaysApply: false
 - `pytest.mark.parametrize` for tables, `pytest.raises(SpecificError, match=...)` for failures.
 - Deterministic: no sleeps, no network in unit tests, no order dependence.
 - Every bug fix starts with a failing test.
+
+## Coverage of new code (python-testing skill)
+- Every new or changed module ships with tests in the same change.
+- Per class kind: value objects -> invariants and edges; services -> each outcome with fakes;
+  adapters -> a contract test shared with the fake; endpoints -> 2xx, 401, 404, 422 and the
+  problem+json body.
+- Contract test classes for Protocols with several implementations; `hypothesis` for invariants.
+- Bug fix = failing regression test first. Coverage floor 85% (`--cov-branch`).

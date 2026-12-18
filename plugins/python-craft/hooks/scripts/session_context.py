@@ -26,6 +26,7 @@ FRAMEWORK_HINTS: dict[str, str] = {
     "celery": "Celery -> bind task ids with log_context (python-logging skill)",
     "pydantic": "Pydantic -> schemas at the edges only, not as domain models",
 }
+HOOKS_DIR = Path(__file__).resolve().parent
 TOOLS = ("ruff", "mypy", "pytest", "import-linter", "pre-commit")
 
 
@@ -68,8 +69,16 @@ def main() -> None:
         *(f"- {hint}" for hint in frameworks),
         (
             "- Follow AGENTS.md. Skills: python-production-code, python-rest-api, python-logging, "
-            "python-docs-comments, python-code-review, python-refactor, python-scaffold."
+            "python-docs-comments, python-testing, python-security, python-dependencies, "
+            "python-code-review, python-refactor, python-fix, python-scaffold."
         ),
+        (
+            "- Never write a library version from memory: before adding or upgrading one run "
+            f"`python3 {HOOKS_DIR}/dependency_check.py --latest <package>` "
+            "(or `uv add <package>`, which resolves the latest)."
+        ),
+        f"- To assess or fix existing code: `python3 {HOOKS_DIR}/quality_report.py` "
+        "(python-fix skill).",
     ]
     print("\n".join(lines))
     allow()

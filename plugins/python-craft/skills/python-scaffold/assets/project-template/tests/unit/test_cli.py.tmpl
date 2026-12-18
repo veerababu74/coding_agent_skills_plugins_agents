@@ -1,0 +1,16 @@
+import logging
+
+import pytest
+
+from {{package_name}}.interfaces.cli import main
+
+
+def test_cli_main_starts_and_exits_successfully(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setenv("APP_ENV", "test")
+    caplog.set_level(logging.INFO, logger="{{package_name}}")
+
+    exit_code = main()
+
+    assert exit_code == 0

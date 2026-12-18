@@ -15,7 +15,11 @@ the fix**.
    (`git diff --merge-base origin/main` / staged changes). Read enough
    surrounding code to understand intent.
 2. **Run the gates** if available and include their results:
-   `ruff check .`, `ruff format --check .`, `mypy .`, `pytest -q`.
+   `ruff check .`, `ruff format --check .`, `mypy .`, `pytest -q`, plus
+   the kit's `design_check.py` and `security_check.py` on the changed files
+   (hooks dir from the session-start hook, or `tools/`). For a whole-project
+   assessment run `quality_report.py` instead and hand fixing to the
+   `python-fix` skill.
 3. **Walk the checklist** below. Skip categories with nothing to report.
 4. **Report** in the format below, most severe first. If the code is good,
    say so and stop; don't invent nits.
@@ -80,7 +84,7 @@ unbounded data into memory, blocking I/O in async code.
 <1-3 bullets of genuinely good decisions worth keeping>
 
 ## Gate results
-ruff: ✅/❌ · mypy: ✅/❌ · pytest: ✅/❌ (or "not run: <reason>")
+ruff: ✅/❌ · mypy: ✅/❌ · pytest: ✅/❌ · design: ✅/❌ · security: ✅/❌ (or "not run: <reason>")
 ```
 
 Severity: **BLOCKER** = bug, security hole, data loss; **MAJOR** = design

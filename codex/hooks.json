@@ -49,6 +49,16 @@
           },
           {
             "type": "command",
+            "command": "python3 .codex/hooks/security_gate.py",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "python3 .codex/hooks/dependency_gate.py",
+            "timeout": 60
+          },
+          {
+            "type": "command",
             "command": "python3 .codex/hooks/secret_scan.py",
             "timeout": 15
           }

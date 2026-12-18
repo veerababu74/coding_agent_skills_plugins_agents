@@ -9,7 +9,10 @@
   `security-auditor` for auth/payments/uploads) before reporting done.
 - Use `test-engineer` for missing tests, `docs-writer` for documentation passes and `debugger`
   for failures and tracebacks.
-- Hooks run automatically. Ruff and the secret scan check every edit; fix what they report
-  immediately. Protected files (.env, keys, lock files, committed migrations) and destructive
-  shell commands are blocked; choose the safe alternative they suggest. A final ruff + mypy +
-  pytest gate runs when you finish; if it fails, keep working until it passes.
+- Use `quality-fixer` (or the `/python-fix` skill) when asked to fix or clean up existing code.
+- Hooks run automatically. Ruff (incl. security rules), the design check, the security check
+  and the secret scan check every edit; editing pyproject.toml/requirements triggers a live
+  PyPI version and vulnerability check. Fix what they report immediately. Protected files
+  (.env, keys, lock files, committed migrations) and destructive shell commands are blocked;
+  choose the safe alternative they suggest. A final gate (ruff, mypy, pytest, design,
+  security, missing tests, dependencies) runs when you finish; if it fails, keep working.

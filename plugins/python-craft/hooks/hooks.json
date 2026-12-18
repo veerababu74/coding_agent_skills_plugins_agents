@@ -1,5 +1,5 @@
 {
-  "description": "python-craft quality and safety hooks: project profile on start, protected files and dangerous shell commands blocked, ruff + SOLID design check + secret scan after edits, full quality gate before finishing.",
+  "description": "python-craft quality and safety hooks: project profile on start, protected files and dangerous shell commands blocked, ruff (incl. security rules) + SOLID design check + security check + secret scan after edits, live PyPI version/vulnerability check when dependencies change, full quality gate (tests, security, design, deps) before finishing.",
   "hooks": {
     "SessionStart": [
       {
@@ -47,6 +47,16 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/design_gate.py\"",
             "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/security_gate.py\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/dependency_gate.py\"",
+            "timeout": 60
           },
           {
             "type": "command",

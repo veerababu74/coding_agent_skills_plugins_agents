@@ -1,0 +1,19 @@
+---
+description: Python dependency rules - always use the latest verified versions, no known vulnerabilities
+globs: pyproject.toml, requirements*.txt, uv.lock, setup.cfg, setup.py
+alwaysApply: false
+---
+
+# Python dependencies (full guide: python-dependencies skill)
+
+- Never write a version number from memory: your training data is outdated.
+  Look it up first: `python3 .cursor/hooks/dependency_check.py --latest <package>`
+  (or `python tools/dependency_check.py --latest <package>`), or add with `uv add <package>`.
+- Declare floors: `"name>=X.Y"` (applications also commit `uv.lock`). No bare names, no `*`.
+- Use the library's *current* API: read its changelog/migration guide (Pydantic v2,
+  SQLAlchemy 2.x, FastAPI lifespan, ...), not the API you remember.
+- Major upgrades: one per commit, migration guide read, `pytest -W error::DeprecationWarning`.
+- No known-vulnerable versions: `python tools/dependency_check.py` and
+  `pip-audit --skip-editable` must be clean (PCV201). Upgrade with `uv lock --upgrade-package <pkg>`.
+- Keep an older floor only with a reason: `# deps: ignore[PCV102] <reason>`.
+- Prefer the standard library or existing dependencies over adding a new package.

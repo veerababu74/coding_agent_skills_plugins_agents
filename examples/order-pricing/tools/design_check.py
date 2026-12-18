@@ -96,8 +96,8 @@ def find_project_root(start: Path) -> Path | None:
     return None
 
 
-def load_config(start: Path) -> DesignConfig:
-    """Read ``[tool.pycraft.design]`` from the nearest pyproject.toml above ``start``."""
+def load_config(start: Path, section: str = "design") -> DesignConfig:
+    """Read ``[tool.pycraft.<section>]`` from the nearest pyproject.toml above ``start``."""
     root = find_project_root(start)
     if root is None:
         return DesignConfig()
@@ -105,7 +105,7 @@ def load_config(start: Path) -> DesignConfig:
         data = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError):
         return DesignConfig()
-    return DesignConfig.from_mapping(data.get("tool", {}).get("pycraft", {}).get("design", {}))
+    return DesignConfig.from_mapping(data.get("tool", {}).get("pycraft", {}).get(section, {}))
 
 
 def layer_parts(path: Path) -> set[str]:
@@ -180,7 +180,11 @@ VAGUE_FUNCTION_NAMES = frozenset({
 GRAB_BAG_MODULES = frozenset({
     "utils.py", "util.py", "helpers.py", "helper.py", "misc.py", "common.py", "stuff.py",
 })  # fmt: skip
-_IGNORE = re.compile(r"#\s*design:\s*ignore(?:\[(?P<codes>[A-Z0-9, ]+)\])?")
+
+
+def ignore_pattern(marker: str) -> re.Pattern[str]:
+    """Build the per-line opt-out regex, e.g. ``# design: ignore[PCD101]``."""
+    return re.compile(rf"#\s*{re.escape(marker)}:\s*ignore(?:\[(?P<codes>[A-Z0-9, ]+)\])?")
 
 
 # ------------------------------------------------------------------ helpers
@@ -265,9 +269,12 @@ class Scope:
 class ModuleContext:
     """Facts about the module under analysis, plus the findings collected so far."""
 
-    def __init__(self, path: Path, source: str, config: DesignConfig) -> None:
+    def __init__(
+        self, path: Path, source: str, config: DesignConfig, ignore_marker: str = "design"
+    ) -> None:
         """Derive layer membership from the path relative to the project root."""
         self.path = path
+        self._ignore = ignore_pattern(ignore_marker)
         self.config = config
         self.findings: list[Finding] = []
         self._lines = source.splitlines()
@@ -286,7 +293,7 @@ class ModuleContext:
 
     def _is_ignored(self, line: int, code: str) -> bool:
         text = self._lines[line - 1] if 0 < line <= len(self._lines) else ""
-        match = _IGNORE.search(text)
+        match = self._ignore.search(text)
         if not match:
             return False
         codes = match.group("codes")

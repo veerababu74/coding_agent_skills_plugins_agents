@@ -20,3 +20,10 @@ Check, most severe first:
 For each finding: `file:line`, problem, why it matters, minimal fix snippet.
 End with "What's good" (1-3 bullets) and a verdict: Approve / Approve with changes / Request changes.
 Do not edit code unless asked.
+
+## Fixing code that isn't written properly (python-fix skill)
+1. `python3 .cursor/hooks/quality_report.py .` for the prioritised list.
+2. Characterisation tests before touching untested code.
+3. Fix in order: security -> dependencies -> failing tests -> missing tests -> design -> types -> style;
+   run ruff, mypy and pytest after every step.
+4. Re-run the report until green; report before/after, behaviour changes and suppressed findings.

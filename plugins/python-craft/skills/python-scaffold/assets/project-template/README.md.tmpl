@@ -6,7 +6,8 @@
 
 ```bash
 make install   # uv sync + pre-commit hooks
-make check     # lint, types, architecture, tests: same as CI
+make check     # lint (incl. security rules), types, architecture, design, security, tests: same as CI
+make audit     # outdated or vulnerable dependencies (live PyPI + pip-audit)
 ```
 
 ## Architecture

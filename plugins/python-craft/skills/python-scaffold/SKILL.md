@@ -25,15 +25,18 @@ so linters and type checkers in the host project ignore it. Placeholders:
    grep -rl '{{' . | xargs sed -i \
      -e 's/{{project_name}}/<project-name>/g' \
      -e 's/{{package_name}}/<package_name>/g' \
-     -e 's/{{description}}/<description>/g'
+     -e 's/{{description}}/<description, one sentence ending in a period>/g'
    grep -rn '{{' . && echo "placeholders left!"   # must print nothing
    ```
    (On macOS use `sed -i ''`.)
 3. Remove layers the project genuinely doesn't need (a small library may
    only need `domain/`), but keep the dependency direction.
-4. Initialise: `git init`, `uv sync`, `uv run pre-commit install`.
+4. Initialise: `git init`, `uv lock --upgrade && uv sync`, `uv run pre-commit install`.
+   The template's version floors age; refresh them: `uv run python
+   tools/dependency_check.py` and raise any PCV102 floors it reports
+   (python-dependencies skill), plus `uv run pre-commit autoupdate`.
 5. Verify the empty project is green:
-   `make check` (ruff, mypy, import-linter, pytest).
+   `make check` (ruff, mypy, import-linter, design, security, pytest) and `make audit`.
 6. Tell the user the layout, where to add their first feature, and the
    commands (`make check`, `make test`).
 
