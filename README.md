@@ -7,12 +7,56 @@ FastAPI, Flask and Django, structured logging, useful docstrings and
 comments, strict typing and real tests. The result is code any developer can
 understand, maintain and scale.
 
+## The core idea: every class and function is checked, not just described
+
+Prompt libraries tell the AI to "follow SOLID". This kit also **checks the
+code the AI writes**, right after every edit, and tells it exactly how to fix
+each problem:
+
+```text
+notify.py:7   PCD701 vague class name `NotificationManager` -> name it after its single responsibility
+notify.py:11  PCD501 business logic creates its own dependency `smtplib.SMTP(...)` -> depend on a Protocol ... inject via __init__
+notify.py:13  PCD103 boolean flag parameter `urgent` in `send` -> split into two functions or make it keyword-only
+notify.py:15  PCD502 core logic calls `datetime.now()` directly -> inject a Clock
+notify.py:16  PCD301 if/elif on a kind with 3 branches grows with every new variant -> Strategy + registry dict
+```
+
+The AI then rewrites the code into a `NotificationChannel` Protocol, one class
+per channel and a registry, so **adding the next channel is one new class and
+one line, with no edits to working code**. When it tries to finish, the final
+gate runs ruff, mypy, pytest and the design check on the files it changed, and
+sends it back until everything passes (including tests for the new code).
+
+| Code | Principle | Catches |
+|---|---|---|
+| PCD101 / 102 / 103 | Single Responsibility | functions > 30 lines, > 5 params, boolean flag params |
+| PCD201 / 202 | SRP / Interface Segregation | classes > 200 lines or > 10 public methods |
+| PCD301 | Open/Closed | growing `if/elif`/`match`/`isinstance` dispatch on kinds or types |
+| PCD401 | Liskov | subclasses that refuse inherited methods with `NotImplementedError` |
+| PCD501 / 502 | Dependency Inversion | business logic or constructors creating DB/HTTP/SMTP clients; direct clock/env reads |
+| PCD503 | Clean layering | framework imports in the domain |
+| PCD601 / 602 | No hidden state | `global`, Singletons |
+| PCD701 / 702 | Understandable names | `*Manager`, `*Helper`, `process()`, `utils.py` |
+
+Thresholds live in `[tool.pycraft.design]` in `pyproject.toml`. A deliberate
+exception is marked in place with `# design: ignore[PCD301] <reason>`. The
+judgement side (the six questions before writing a class, the six class
+shapes, requirement-to-pattern table, and "add a feature without editing
+code" recipes) is in
+`skills/python-production-code/references/class-function-design.md`.
+
+Run it anywhere: `python tools/design_check.py src` (CI, pre-commit,
+`make design`). It's stdlib-only and tested (97 kit tests), and it passes its
+own rules: it is itself built as Strategy rule classes plus a registry.
+
+## Tool support
+
 | | Claude Code | Codex | Cursor |
 |---|---|---|---|
 | Always-on rules | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` | `AGENTS.md` + 8 `.cursor/rules/*.mdc` |
 | 7 skills (`SKILL.md`) | `.claude/skills/` | `.agents/skills/` | reads either of those |
 | 8 sub-agents | `.claude/agents/` | n/a | reads `.claude/agents/` (or `.cursor/agents/`) |
-| 6 hooks | `.claude/settings.json` | `.codex/hooks.json` | `.cursor/hooks.json` (4 of 6) |
+| 7 hooks | `.claude/settings.json` | `.codex/hooks.json` | `.cursor/hooks.json` (5 of 7) |
 | Distribution | plugin marketplace **or** `install.sh` | `install.sh` | `install.sh` |
 
 ## What's inside
@@ -25,8 +69,8 @@ python-craft-kit/
 │   ├── agents/                         # 8 sub-agents (below)
 │   └── hooks/
 │       ├── hooks.json                  # Claude Code wiring
-│       ├── scripts/                    # 6 hooks + _hooklib.py (one event model for all 3 tools)
-│       └── tests/                      # 70 tests, run as real subprocesses in every tool's format
+│       ├── scripts/                    # 7 hooks, design_check.py, _hooklib.py (one event model for all 3 tools)
+│       └── tests/                      # 97 tests, run as real subprocesses in every tool's format
 ├── instructions/AGENTS.md, CLAUDE.md   # the standard in one page
 ├── codex/hooks.json                    # Codex hook wiring
 ├── cursor/rules/*.mdc, cursor/hooks.json
@@ -64,12 +108,13 @@ python-craft-kit/
 | `session_context` | session start | Detects FastAPI/Flask/Django/SQLAlchemy/Celery and tooling; tells the agent which skill or reference to use | ✓ | ✓ | – |
 | `protect_files` | before edits | Blocks `.env`, keys, credentials, lock files, `.git/`, **committed migrations** | ✓ | ✓ | – |
 | `guard_bash` | before shell | Blocks `rm -rf /`, force-push, `reset --hard`, `--no-verify`, `curl \| sh`, `DROP TABLE`, ... | ✓ | ✓ | ✓ |
+| `design_gate` | after edits | Runs the SOLID/design checker on the edited file; the agent fixes findings immediately | ✓ | ✓ | ✓ |
 | `python_quality_gate` | after edits | `ruff check --fix` + `ruff format`; reports leftovers to the agent | ✓ | ✓ | ✓ |
 | `secret_scan` | after edits | Finds AWS/GitHub/Stripe/... keys, private keys, passwords, credentialed URLs (never echoes them) | ✓ | ✓ | ✓ |
-| `stop_quality_gate` | agent finishes | Runs ruff + mypy + pytest when Python changed; the agent keeps working until green | ✓ | ✓ | ✓ |
+| `stop_quality_gate` | agent finishes | Runs ruff + mypy + pytest + design check (changed files only) when Python changed; the agent keeps working until green | ✓ | ✓ | ✓ |
 
 Escape hatches: `PYCRAFT_ALLOW_PROTECTED=1`, `PYCRAFT_ALLOW_DANGEROUS=1`,
-`PYCRAFT_STOP_CHECKS=ruff,mypy` (or `off`), and `# pycraft: allow-secret` on a
+`PYCRAFT_STOP_CHECKS=ruff,mypy,pytest,design` (or `off`), and `# pycraft: allow-secret` on a
 line.
 
 > **Verified vs. best effort.** Claude Code's hook and plugin formats are
@@ -100,7 +145,7 @@ project's own ruff, mypy and pytest (via `uv run` when there's a `uv.lock`).
 /plugin marketplace add <github-user>/python-craft-kit
 /plugin install python-craft@python-craft-kit
 ```
-Skills, agents and all six hooks come with the plugin. Skills are namespaced,
+Skills, agents and all seven hooks come with the plugin. Skills are namespaced,
 e.g. `/python-craft:python-rest-api`.
 
 ### Option C: user-level for Codex and Cursor
@@ -141,7 +186,7 @@ APP_LOG_JSON=true uv run order-pricing-api      # then open http://127.0.0.1:800
 ## Develop the kit
 
 ```bash
-uv sync && make check     # hooks: ruff + mypy --strict + 70 tests; example: full gate
+uv sync && make check     # hooks: ruff + mypy --strict + 97 tests; example: full gate
 ```
 
 ## Customise

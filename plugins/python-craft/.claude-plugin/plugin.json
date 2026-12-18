@@ -1,7 +1,7 @@
 {
   "name": "python-craft",
-  "version": "1.1.0",
-  "description": "Write, review, refactor and scaffold production-grade Python: SOLID, design patterns, clean architecture, REST APIs (FastAPI/Flask/Django), structured logging and docs. 7 skills, 8 sub-agents, 6 safety and quality hooks.",
+  "version": "1.2.0",
+  "description": "Production-grade Python where every class and function follows SOLID and the right design pattern, enforced by an automatic design checker after each edit. 7 skills (incl. REST APIs for FastAPI/Flask/Django, logging, docs), 8 sub-agents, 7 quality and safety hooks.",
   "author": {
     "name": "python-craft-kit maintainers"
   },

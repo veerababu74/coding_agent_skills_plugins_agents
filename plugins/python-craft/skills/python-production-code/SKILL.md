@@ -13,17 +13,23 @@ without rewrites. Clarity beats cleverness. Simple beats "pattern-heavy".
 1. **Understand before typing.** Read the surrounding code, the project's
    `pyproject.toml`, and existing conventions. Match what is there unless it
    breaks a rule below; if so, say so.
-2. **Design the shape first.** For anything bigger than one function, state in
-   2-5 lines: the responsibilities, which layer each lives in, the abstractions
-   (Protocols) between them, and any pattern you will use *and why*.
-   See `references/architecture.md`.
-3. **Write the code** following the Rules below.
+2. **Design every class and function before writing it.** Answer the six
+   questions in `references/class-function-design.md`: one responsibility
+   (one sentence, no "and"), layer, injected collaborators, the **next likely
+   variant** (your extension point), the kind of class, and the name. For
+   anything bigger than one function, state the design in 2-5 lines,
+   including any pattern *and the problem it solves*.
+3. **Write the code** using the class shapes and rules below.
 4. **Write the tests** alongside (pytest, fakes over mocks).
    See `references/testing.md`.
 5. **Verify.** Run what the project has, typically:
-   `ruff format . && ruff check --fix . && mypy . && pytest -q`.
-   Fix every finding; never silence one without a one-line justification.
-6. **Report** what you built, the design decisions, and anything left undone.
+   `ruff format . && ruff check --fix . && mypy . && pytest -q`, plus the
+   design checker (`python tools/design_check.py src`; in Claude Code, Codex
+   and Cursor it also runs automatically after each edit). Fix every finding;
+   silence one only with `# design: ignore[PCDxxx] <reason>`.
+6. **Self-review** against the checklist in `class-function-design.md`
+   section 6: would the next feature be an *addition* rather than an edit?
+7. **Report** what you built, the design decisions, and anything left undone.
 
 ## Rules
 
@@ -38,7 +44,7 @@ without rewrites. Clarity beats cleverness. Simple beats "pattern-heavy".
 
 ### SOLID in Python (details: `references/solid.md`)
 - **S**: one reason to change per class/function. Functions <= ~30 lines,
-  <= 4 parameters (group the rest in a dataclass).
+  <= 5 parameters (group the rest in a dataclass), no boolean flag params.
 - **O**: add behaviour by adding a class (Strategy/registry), not by growing
   `if/elif` chains on a type.
 - **L**: subclasses honour the parent contract: no narrower inputs, no new
@@ -97,6 +103,10 @@ models, hidden I/O in constructors, `Any` without a reason, commented-out code,
 and patterns added "for the future" (YAGNI).
 
 ## References
+- `references/class-function-design.md`: **start here**. Six questions before
+  writing, function rules, the six class shapes (value object, entity, port,
+  use case, adapter, strategy family), requirement-to-pattern table, recipes
+  for adding features without editing working code, self-review checklist
 - `references/solid.md`: each principle with violation -> fix examples
 - `references/design-patterns.md`: when/when-not and idiomatic Python code
 - `references/architecture.md`: layout, layers, composition root, config, errors

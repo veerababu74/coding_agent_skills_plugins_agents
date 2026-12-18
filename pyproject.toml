@@ -2,7 +2,7 @@
 # (The example project has its own pyproject.toml.)
 [project]
 name = "python-craft-kit"
-version = "1.1.0"
+version = "1.2.0"
 description = "Skills, agents, rules and hooks for production-grade Python."
 requires-python = ">=3.12"
 dependencies = []

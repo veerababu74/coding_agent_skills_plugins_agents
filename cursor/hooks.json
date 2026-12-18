@@ -7,6 +7,10 @@
         "timeout": 60
       },
       {
+        "command": "python3 .cursor/hooks/design_gate.py --dialect cursor",
+        "timeout": 30
+      },
+      {
         "command": "python3 .cursor/hooks/secret_scan.py --dialect cursor",
         "timeout": 15
       }

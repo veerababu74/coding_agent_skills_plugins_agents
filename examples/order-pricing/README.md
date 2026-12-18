@@ -3,7 +3,8 @@
 A small but complete service that shows the kit's standards working together.
 Read it before writing your own feature: every rule in `AGENTS.md` appears here
 in real, tested code: a CLI **and** a FastAPI REST API over the same domain
-(63 tests, 99% coverage, mypy strict, ruff clean, layer contracts enforced).
+(63 tests, 99% coverage, mypy strict, ruff clean, layer contracts enforced,
+and zero findings from `tools/design_check.py`).
 
 ```bash
 make install && make check

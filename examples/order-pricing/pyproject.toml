@@ -94,6 +94,18 @@ markers = ["integration: tests that touch real infrastructure"]
 branch = true
 omit = ["*/interfaces/cli.py", "*/interfaces/api/main.py"]
 
+# ---------------------------------------------------------------- design (SOLID) checks
+# tools/design_check.py; codes PCD101-PCD702. Values below are the defaults.
+[tool.pycraft.design]
+max-function-lines = 30
+max-params = 5
+max-class-lines = 200
+max-public-methods = 10
+min-switch-branches = 3
+core-dirs = ["domain", "application", "services", "use_cases"]
+domain-dirs = ["domain"]
+disable = []
+
 # ---------------------------------------------------------------- layering
 [tool.importlinter]
 root_package = "order_pricing"

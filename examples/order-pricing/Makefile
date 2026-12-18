@@ -1,4 +1,4 @@
-.PHONY: install format lint typecheck test layers check
+.PHONY: install format lint typecheck test layers design check
 
 install:      ## Install deps and git hooks
 	uv sync
@@ -21,4 +21,7 @@ test:
 layers:       ## Enforce architecture boundaries
 	uv run lint-imports
 
-check: lint typecheck layers test   ## Everything CI runs
+design:       ## SOLID / design-pattern checks on every class and function
+	uv run python tools/design_check.py src
+
+check: lint typecheck layers design test   ## Everything CI runs

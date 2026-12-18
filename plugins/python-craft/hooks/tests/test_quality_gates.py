@@ -138,3 +138,19 @@ def test_session_context_detects_framework(tmp_path: Path) -> None:
 
 def test_session_context_silent_outside_python_projects(tmp_path: Path) -> None:
     assert run_hook("session_context.py", {"cwd": str(tmp_path)}).stdout == ""
+
+
+def test_stop_gate_design_check_only_covers_changed_files(git_repo: Path) -> None:
+    project = make_project(git_repo, "assert True")
+    (project / "legacy_manager.py").write_text("class LegacyManager: ...\n")
+    subprocess.run(["git", "add", "."], cwd=project, check=True)
+    subprocess.run(["git", "commit", "-qm", "init"], cwd=project, check=True)
+    (project / "new_code.py").write_text("class ReportHelper: ...\n")
+
+    result = run_hook(
+        "stop_quality_gate.py", {"cwd": str(project)}, env={"PYCRAFT_STOP_CHECKS": "design"}
+    )
+
+    reason = str(json.loads(result.stdout)["reason"])
+    assert "ReportHelper" in reason
+    assert "LegacyManager" not in reason  # untouched legacy code is not the agent's job

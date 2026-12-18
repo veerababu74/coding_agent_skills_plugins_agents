@@ -6,9 +6,17 @@ alwaysApply: false
 
 # Python core rules (auto-attached to every .py file)
 
-Follow `AGENTS.md` at the repo root. Highest-impact rules while editing:
+Follow `AGENTS.md` at the repo root.
 
-- **Single responsibility**: functions <= ~30 lines and <= 4 params; split classes that
+**Before writing any class or function**, answer: one responsibility (one sentence, no "and")?
+which layer? which collaborators are injected as Protocols? what's the next likely variant
+(make it a Strategy + registry entry, not an `elif`)? which kind (value object, entity, port,
+use case, adapter, strategy)? what intent-revealing name? Afterwards, the next feature must be
+an addition, not an edit. Run `python tools/design_check.py src` and fix every `PCDxxx` finding.
+
+Highest-impact rules while editing:
+
+- **Single responsibility**: functions <= ~30 lines and <= 5 params, no boolean flag params; split classes that
   validate + compute + persist + notify into collaborators orchestrated by a service.
 - **Depend on Protocols**, injected through `__init__`. Never instantiate DB/HTTP
   clients, read `os.environ`, or call `datetime.now()` inside business logic.

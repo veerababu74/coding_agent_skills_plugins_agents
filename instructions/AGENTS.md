@@ -10,7 +10,7 @@ developer can understand quickly, change safely, and scale without rewrites.
    responsibilities, layer of each, Protocols between them, pattern (if any) and why.
 3. Write code + tests together.
 4. Before finishing, run and fix: `ruff format . && ruff check --fix . && mypy . && pytest -q`
-   (prefix with `uv run` if the project uses uv).
+   and `python tools/design_check.py src` (prefix with `uv run` if the project uses uv).
 5. Summarise what changed, design decisions, and anything not done.
 
 ## Architecture
@@ -21,9 +21,20 @@ developer can understand quickly, change safely, and scale without rewrites.
 - All concrete wiring happens in one composition root (`bootstrap.py`).
 - Split large systems by feature first, then by layer.
 
+## Every class and function (the core rule)
+Before writing one, answer: (1) its single responsibility, in one sentence without "and";
+(2) its layer; (3) what it needs from outside, which it receives as a Protocol via `__init__`;
+(4) the **next likely variant** (that's the extension point: a Protocol + registry so the variant
+is a new class, not an edit); (5) its kind: value object, entity, port, use case, adapter or
+strategy; (6) an intent-revealing name. No realistic next variant means no abstraction (YAGNI).
+After writing, the next feature must be an *addition* (new class + one registry/wiring line),
+not an edit of working code. Guide: `class-function-design.md` in the python-production-code
+skill. Enforced by `design_check.py` (codes PCD1xx-7xx) after every edit and in CI; silence a
+finding only with `# design: ignore[PCDxxx] <reason>`.
+
 ## SOLID
 - **SRP**: one reason to change per class/function; functions <= ~30 lines,
-  <= 4 params (else a parameter dataclass); modules <= ~300 lines.
+  <= 5 params (else a parameter dataclass), no boolean flag params; modules <= ~300 lines.
 - **OCP**: extend via new classes (Strategy + registry), not growing `if/elif` on kinds.
 - **LSP**: overrides keep the parent contract; never raise `NotImplementedError` for inherited behaviour.
 - **ISP**: small role-based Protocols (`OrderReader`, `OrderWriter`).
