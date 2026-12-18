@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Session-start hook: tell the agent what kind of Python project this is.
+
+Detects frameworks and tooling from ``pyproject.toml``/requirements and prints a
+short profile plus the skills and references to use. Claude Code (and Codex)
+add a SessionStart hook's stdout to the agent's context.
+
+Events: Claude Code/Codex ``SessionStart``.
+"""
+
+# stdout is this hook's output channel.
+# ruff: noqa: T201, RUF100
+
+import re
+import tomllib
+from pathlib import Path
+
+from _hooklib import allow, read_event
+
+FRAMEWORK_HINTS: dict[str, str] = {
+    "fastapi": "FastAPI -> python-rest-api skill, references/fastapi.md",
+    "flask": "Flask -> python-rest-api skill, references/flask.md",
+    "django": "Django -> python-rest-api skill, references/django.md",
+    "djangorestframework": "Django REST Framework -> references/django.md",
+    "sqlalchemy": "SQLAlchemy -> Repository + Unit of Work (design-patterns.md)",
+    "celery": "Celery -> bind task ids with log_context (python-logging skill)",
+    "pydantic": "Pydantic -> schemas at the edges only, not as domain models",
+}
+TOOLS = ("ruff", "mypy", "pytest", "import-linter", "pre-commit")
+
+
+def dependency_names(project: Path) -> set[str]:
+    """Lower-cased distribution names from pyproject.toml and requirements*.txt."""
+    specs: list[str] = []
+    pyproject = project / "pyproject.toml"
+    if pyproject.is_file():
+        try:
+            data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+        except (OSError, tomllib.TOMLDecodeError):
+            data = {}
+        project_table = data.get("project", {})
+        specs += project_table.get("dependencies", [])
+        for group in (
+            data.get("dependency-groups", {}) | project_table.get("optional-dependencies", {})
+        ).values():
+            specs += [s for s in group if isinstance(s, str)]
+        specs += list(data.get("tool", {}).get("poetry", {}).get("dependencies", {}))
+    for requirements in project.glob("requirements*.txt"):
+        specs += requirements.read_text(encoding="utf-8", errors="ignore").splitlines()
+    return {m.group(0).lower() for s in specs if (m := re.match(r"[A-Za-z0-9_.\-]+", s.strip()))}
+
+
+def main() -> None:
+    """Print the project profile for the agent."""
+    event = read_event()
+    names = dependency_names(event.cwd)
+    if not names and not (event.cwd / "pyproject.toml").is_file():
+        allow()  # not a Python project
+    frameworks = [hint for name, hint in FRAMEWORK_HINTS.items() if name in names]
+    tools = [tool for tool in TOOLS if tool in names]
+    layout = "src/ layout" if (event.cwd / "src").is_dir() else "flat layout"
+    package_manager = "uv" if (event.cwd / "uv.lock").exists() else "pip/other"
+    tooling = ", ".join(tools) or "none configured (suggest the python-scaffold setup)"
+    lines = [
+        "Python project profile (from python-craft session hook):",
+        f"- Layout: {layout}; package manager: {package_manager}",
+        f"- Quality tools: {tooling}",
+        *(f"- {hint}" for hint in frameworks),
+        (
+            "- Follow AGENTS.md. Skills: python-production-code, python-rest-api, python-logging, "
+            "python-docs-comments, python-code-review, python-refactor, python-scaffold."
+        ),
+    ]
+    print("\n".join(lines))
+    allow()
+
+
+if __name__ == "__main__":
+    main()

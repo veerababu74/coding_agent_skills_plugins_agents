@@ -29,11 +29,14 @@ one-method strategies.
 class DiscountPolicy(Protocol):
     def discount_for(self, subtotal: Decimal) -> Decimal: ...
 
+
 @dataclass(frozen=True, slots=True)
 class PercentageDiscount:
     percent: Decimal
+
     def discount_for(self, subtotal: Decimal) -> Decimal:
         return (subtotal * self.percent / 100).quantize(CENT)
+
 
 @dataclass(frozen=True, slots=True)
 class NoDiscount:
@@ -58,6 +61,7 @@ _REGISTRY: dict[str, DiscountFactory] = {
     "percentage": lambda p: PercentageDiscount(Decimal(p["percent"])),
 }
 
+
 def create_discount(kind: str, params: Mapping[str, str]) -> DiscountPolicy:
     try:
         factory = _REGISTRY[kind]
@@ -80,20 +84,25 @@ class OrderRepository(Protocol):
     def get(self, order_id: OrderId) -> Order: ...
     def add(self, order: Order) -> None: ...
 
+
 class SqlOrderRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
+
     def get(self, order_id: OrderId) -> Order:
         row = self._session.get(OrderRow, order_id)
         if row is None:
             raise OrderNotFoundError(order_id)
         return row.to_domain()
+
     def add(self, order: Order) -> None:
         self._session.add(OrderRow.from_domain(order))
 
-class InMemoryOrderRepository:          # used by tests: a fake, not a mock
+
+class InMemoryOrderRepository:  # used by tests: a fake, not a mock
     def __init__(self) -> None:
         self._orders: dict[OrderId, Order] = {}
+
     ...
 ```
 
@@ -109,9 +118,11 @@ Groups repository changes into one transaction.
 ```python
 class UnitOfWork(Protocol):
     orders: OrderRepository
+
     def __enter__(self) -> Self: ...
-    def __exit__(self, *exc: object) -> None: ...   # rollback if not committed
+    def __exit__(self, *exc: object) -> None: ...  # rollback if not committed
     def commit(self) -> None: ...
+
 
 def place_order(uow: UnitOfWork, cmd: PlaceOrderCommand) -> OrderId:
     with uow:
@@ -134,9 +145,11 @@ one file.
 class PaymentGateway(Protocol):
     def charge(self, amount: Money, token: str) -> PaymentId: ...
 
+
 class StripePaymentGateway:
     def __init__(self, client: stripe.StripeClient) -> None:
         self._client = client
+
     def charge(self, amount: Money, token: str) -> PaymentId:
         try:
             intent = self._client.payment_intents.create(
@@ -159,6 +172,7 @@ implements the same Protocol and wraps another (best for DI).
 ```python
 class CachingRateProvider:
     """Wraps any RateProvider; same interface, adds a TTL cache."""
+
     def __init__(self, inner: RateProvider, ttl: timedelta, clock: Clock) -> None:
         self._inner, self._ttl, self._clock = inner, ttl, clock
         self._cache: dict[str, tuple[datetime, Decimal]] = {}
@@ -189,13 +203,17 @@ dispatches them.
 class OrderPlaced:
     order_id: OrderId
 
+
 Handler = Callable[[OrderPlaced], None]
+
 
 class EventBus:
     def __init__(self) -> None:
         self._handlers: defaultdict[type, list[Handler]] = defaultdict(list)
+
     def subscribe(self, event_type: type[OrderPlaced], handler: Handler) -> None:
         self._handlers[event_type].append(handler)
+
     def publish(self, event: OrderPlaced) -> None:
         for handler in self._handlers[type(event)]:
             handler(event)
@@ -217,9 +235,11 @@ class ReportBuilder:
     def __init__(self, title: str) -> None:
         self._title = title
         self._sections: list[Section] = []
+
     def with_section(self, section: Section) -> Self:
         self._sections.append(section)
         return self
+
     def build(self) -> Report:
         if not self._sections:
             raise InvalidReportError("a report needs at least one section")

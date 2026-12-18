@@ -37,6 +37,21 @@ so linters and type checkers in the host project ignore it. Placeholders:
 6. Tell the user the layout, where to add their first feature, and the
    commands (`make check`, `make test`).
 
+## What the template already includes
+- `logging_config.py`: structured JSON/console logging, `log_context`,
+  secret redaction (see the `python-logging` skill), with tests.
+- `config.py`: typed settings (`APP_ENV`, `APP_LOG_LEVEL`, `APP_LOG_JSON`,
+  `APP_SERVICE_NAME`).
+- `bootstrap.py`: composition root that configures logging.
+
+## REST API services
+For an HTTP service, add `interfaces/api/` (FastAPI), `interfaces/http/`
+(Flask), or a Django project, following the `python-rest-api` skill and its
+framework reference. Add the framework to `[project].dependencies`, an entry
+point script, and API tests under `tests/api/`. The kit's
+`examples/order-pricing` shows a complete FastAPI interface built on this
+template.
+
 ## Adding a feature module to an existing project
 Create `src/<pkg>/<feature>/{domain,application,infrastructure}/` mirroring
 the existing structure, define the feature's ports in

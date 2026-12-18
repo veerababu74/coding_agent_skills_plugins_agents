@@ -1,128 +1,158 @@
 # Python Craft Kit
 
-**Skills, agents, rules and hooks that make Claude Code, Codex and Cursor write
-production-grade Python:** SOLID, the right design patterns (and only the
-right ones), clean layered architecture, strict typing and real tests. The
-result is code any developer can understand, maintain and scale.
-
-One standard, packaged natively for each tool:
+**Skills, sub-agents, hooks and rules that make Claude Code, Codex and Cursor
+write production-grade Python:** SOLID, the right design patterns (and only
+the right ones), clean layered architecture, REST APIs done properly in
+FastAPI, Flask and Django, structured logging, useful docstrings and
+comments, strict typing and real tests. The result is code any developer can
+understand, maintain and scale.
 
 | | Claude Code | Codex | Cursor |
 |---|---|---|---|
-| Always-on rules | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` | `AGENTS.md` + `.cursor/rules/*.mdc` |
-| Skills (`SKILL.md`) | `.claude/skills/` | `.agents/skills/` | reads either of those |
-| Sub-agents | `python-architect`, `python-reviewer` | n/a | n/a |
-| Auto quality gate | ruff format + lint after every edit (hook) | n/a | n/a |
+| Always-on rules | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` | `AGENTS.md` + 8 `.cursor/rules/*.mdc` |
+| 7 skills (`SKILL.md`) | `.claude/skills/` | `.agents/skills/` | reads either of those |
+| 8 sub-agents | `.claude/agents/` | n/a | reads `.claude/agents/` (or `.cursor/agents/`) |
+| 6 hooks | `.claude/settings.json` | `.codex/hooks.json` | `.cursor/hooks.json` (4 of 6) |
 | Distribution | plugin marketplace **or** `install.sh` | `install.sh` | `install.sh` |
 
 ## What's inside
 
 ```
 python-craft-kit/
-├── .claude-plugin/marketplace.json      # makes this repo a Claude Code plugin marketplace
-├── plugins/python-craft/                # the Claude Code plugin (single source of the skills)
-│   ├── skills/
-│   │   ├── python-production-code/      # write code: workflow + rules
-│   │   │   └── references/              # solid.md, design-patterns.md, architecture.md, testing.md
-│   │   ├── python-code-review/          # severity-ranked review with fixes
-│   │   ├── python-refactor/             # safe, test-protected refactoring playbook
-│   │   └── python-scaffold/             # new project from a verified template
-│   ├── agents/                          # python-architect (design first), python-reviewer
-│   └── hooks/                           # PostToolUse: ruff format + lint, feeds errors back to Claude
-├── instructions/
-│   ├── AGENTS.md                        # the standard in one page (Codex, Cursor, Claude Code)
-│   └── CLAUDE.md                        # imports AGENTS.md + Claude-specific tips
-├── cursor/rules/                        # 5 scoped Cursor rules (.mdc)
-├── examples/order-pricing/              # reference implementation: every rule in real code
-└── install.sh                           # one-command install into any project
+├── .claude-plugin/marketplace.json     # makes this repo a Claude Code plugin marketplace
+├── plugins/python-craft/               # the plugin: single source of skills, agents and hooks
+│   ├── skills/                         # 7 skills (below)
+│   ├── agents/                         # 8 sub-agents (below)
+│   └── hooks/
+│       ├── hooks.json                  # Claude Code wiring
+│       ├── scripts/                    # 6 hooks + _hooklib.py (one event model for all 3 tools)
+│       └── tests/                      # 70 tests, run as real subprocesses in every tool's format
+├── instructions/AGENTS.md, CLAUDE.md   # the standard in one page
+├── codex/hooks.json                    # Codex hook wiring
+├── cursor/rules/*.mdc, cursor/hooks.json
+├── examples/order-pricing/             # reference: CLI + FastAPI API over a clean domain, 63 tests
+├── install.sh                          # one-command install into any project
+└── pyproject.toml, Makefile, .github/  # the kit's own CI: ruff, mypy --strict, pytest
 ```
 
-### The skills
-| Skill | Triggers on | Does |
+### Skills: the knowledge
+| Skill | Use for | Highlights |
 |---|---|---|
-| `python-production-code` | writing or changing any Python | Design-first workflow; SOLID, pattern, typing, error, logging and config rules; runs ruff, mypy and pytest before finishing |
-| `python-code-review` | "review", "audit", "check this PR" | Runs the gates, then BLOCKER/MAJOR/MINOR findings, each with `file:line` and a fix |
-| `python-refactor` | "refactor", "clean up", "decouple" | Characterisation tests, then small verified steps, using a smell-to-pattern map |
-| `python-scaffold` | "new project/service/package" | src layout, layers, composition root, uv, ruff, mypy strict, pytest-cov, import-linter, pre-commit, CI |
+| `python-production-code` | writing any Python | Design-first workflow; SOLID, patterns, layering, typing, errors, config; references with bad-to-good examples |
+| `python-rest-api` | any endpoint, router, view or serializer | REST design guide (URLs, status codes, RFC 9457 errors, pagination, versioning, idempotency, OWASP API Top 10) plus **FastAPI**, **Flask** and **Django REST Framework** guides |
+| `python-logging` | logging setup and review | Drop-in `logging_config.py` (stdlib, tested): JSON/console output, `log_context` request ids, secret redaction; framework integrations |
+| `python-docs-comments` | docstrings, comments, API docs | Google style, *why*-comments, TODO/noqa rules, OpenAPI documentation |
+| `python-code-review` | reviews and PRs | Runs the gates; BLOCKER/MAJOR/MINOR findings with fixes |
+| `python-refactor` | cleanup and legacy code | Characterisation tests first; smell-to-pattern map |
+| `python-scaffold` | new projects | src layout, layers, logging, uv, ruff, mypy strict, pytest-cov, import-linter, pre-commit, CI |
 
-### The tooling it sets up
-`uv` · `ruff` (≈20 rule families incl. complexity ≤ 10, security, docstrings,
-no `print`) · `mypy --strict` · `pytest` + coverage ≥ 85% · `import-linter`
-(enforces that layers point inward) · `pre-commit` · GitHub Actions.
+### Sub-agents: reusable specialists
+| Agent | Role | Edits code? |
+|---|---|---|
+| `python-architect` | Designs modules, layers, Protocols and patterns before coding | no |
+| `api-designer` | Designs the REST contract: endpoints, schemas, errors, auth, pagination | no |
+| `test-engineer` | Writes pytest suites with fakes, API tests through the test client | yes |
+| `docs-writer` | Adds docstrings, why-comments and OpenAPI docs without changing behaviour | yes (docs only) |
+| `debugger` | Reproduces, finds the root cause, fixes minimally with a regression test | yes |
+| `python-reviewer` | Independent review: correctness, SOLID, typing, tests | no |
+| `api-reviewer` | HTTP semantics, schemas, problem details, auth/BOLA, logging, docs | no |
+| `security-auditor` | OWASP API Top 10, secrets, injection, crypto, settings, dependencies | no |
+
+### Hooks: automatic guard rails
+| Hook | When | Does | Claude | Codex | Cursor |
+|---|---|---|:-:|:-:|:-:|
+| `session_context` | session start | Detects FastAPI/Flask/Django/SQLAlchemy/Celery and tooling; tells the agent which skill or reference to use | ✓ | ✓ | – |
+| `protect_files` | before edits | Blocks `.env`, keys, credentials, lock files, `.git/`, **committed migrations** | ✓ | ✓ | – |
+| `guard_bash` | before shell | Blocks `rm -rf /`, force-push, `reset --hard`, `--no-verify`, `curl \| sh`, `DROP TABLE`, ... | ✓ | ✓ | ✓ |
+| `python_quality_gate` | after edits | `ruff check --fix` + `ruff format`; reports leftovers to the agent | ✓ | ✓ | ✓ |
+| `secret_scan` | after edits | Finds AWS/GitHub/Stripe/... keys, private keys, passwords, credentialed URLs (never echoes them) | ✓ | ✓ | ✓ |
+| `stop_quality_gate` | agent finishes | Runs ruff + mypy + pytest when Python changed; the agent keeps working until green | ✓ | ✓ | ✓ |
+
+Escape hatches: `PYCRAFT_ALLOW_PROTECTED=1`, `PYCRAFT_ALLOW_DANGEROUS=1`,
+`PYCRAFT_STOP_CHECKS=ruff,mypy` (or `off`), and `# pycraft: allow-secret` on a
+line.
+
+> **Verified vs. best effort.** Claude Code's hook and plugin formats are
+> validated (`claude plugin validate`) and the scripts are tested in every
+> format. The Codex and Cursor hook files follow their published formats at
+> the time of writing. Codex asks you to review new hooks (`/hooks`), and
+> Cursor's hook output schema is still evolving, so check both tools' docs if
+> a hook doesn't fire. Skill locations: Codex reads `.agents/skills`, Cursor
+> reads `.cursor/skills`, `.agents/skills` and `.claude/skills`.
 
 ## Install
 
 ### Option A: into one project (all three tools, recommended for teams)
 ```bash
 git clone <this-repo> ~/python-craft-kit
-~/python-craft-kit/install.sh /path/to/your/project            # all tools
-~/python-craft-kit/install.sh /path/to/your/project --claude   # or --codex / --cursor
+~/python-craft-kit/install.sh /path/to/project              # all tools
+~/python-craft-kit/install.sh /path/to/project --claude     # or --codex / --cursor
+~/python-craft-kit/install.sh /path/to/project --no-hooks   # skills, agents and rules only
 ```
-Commit the generated files so every teammate and every tool gets the same
-rules. Re-running updates the kit. Your existing `AGENTS.md`/`CLAUDE.md` are
-appended to, never overwritten, and the hook is merged into an existing
-`.claude/settings.json`.
+Commit the generated files so every teammate and tool gets the same setup.
+Re-running upgrades in place: your `AGENTS.md`/`CLAUDE.md` are appended to,
+never overwritten, and hooks are merged into existing settings without
+duplicates. Hooks need `python3` (3.11+); the quality gates use the
+project's own ruff, mypy and pytest (via `uv run` when there's a `uv.lock`).
 
 ### Option B: Claude Code plugin (all your projects)
-Push this folder to a GitHub repo, then in Claude Code:
 ```
 /plugin marketplace add <github-user>/python-craft-kit
 /plugin install python-craft@python-craft-kit
 ```
-(Locally: `/plugin marketplace add /path/to/python-craft-kit`.) Skills are then
-namespaced, e.g. `/python-craft:python-code-review`.
+Skills, agents and all six hooks come with the plugin. Skills are namespaced,
+e.g. `/python-craft:python-rest-api`.
 
-### Option C: user-level for Codex and Cursor (all your projects)
+### Option C: user-level for Codex and Cursor
 ```bash
 mkdir -p ~/.codex/skills && cp -R plugins/python-craft/skills/* ~/.codex/skills/
-cp instructions/AGENTS.md ~/.codex/AGENTS.md          # Codex global instructions
+cp instructions/AGENTS.md ~/.codex/AGENTS.md
+mkdir -p ~/.cursor/agents && cp plugins/python-craft/agents/*.md ~/.cursor/agents/
 ```
-Cursor also reads skills from `~/.codex/skills` and `~/.claude/skills`. For
-always-on rules, paste `instructions/AGENTS.md` into *Cursor Settings → Rules →
-User Rules*.
-
-> Skill folder locations are still settling across tools. Codex documents
-> `.agents/skills` (repo) and `~/.codex/skills` (user); Cursor documents
-> `.cursor/skills`, `.agents/skills`, `.claude/skills` and `.codex/skills`. If a
-> skill doesn't show up, check the tool's current docs.
+For Cursor's always-on rules, paste `instructions/AGENTS.md` into *Cursor
+Settings → Rules → User Rules*.
 
 ## Use it
 
-Skills load automatically when the task matches, or you can call them by name.
-
 ```text
-Add a refund feature to the orders module.            → design, code + tests, gates
-/python-scaffold  billing-service, a REST API for invoices
-/python-code-review  the changes on this branch
-/python-refactor  src/app/services/report.py: it's 600 lines
-Use the python-architect agent to design a notification system (email, SMS, push).
+Add a refund endpoint to the orders API.         → api-designer, then python-rest-api, tests, gates
+/python-scaffold  billing-service, a FastAPI service for invoices
+Use the api-reviewer agent on this branch.
+Use the security-auditor agent on the auth module.
+Use the test-engineer agent to cover src/app/services/pricing.py.
+Use the docs-writer agent to document the payments package.
+Replace the prints in src/worker/ with proper logging.    → python-logging
+Here's a traceback from prod with request_id 7f3c...      → debugger
 ```
-
-In Cursor, `python-core` and `python-testing` attach automatically to `.py`
-and test files. The architecture and pattern rules load when relevant, and you
-can type `@python-review` for a review.
 
 ## Learn from the example
 
-`examples/order-pricing` is a small service that applies every rule:
-Strategy + Registry (discounts), Repository (in-memory/JSON), Observer
-(events), Command, ports and adapters, and a composition root. It has 38
-tests, 99% coverage, and passes mypy strict, ruff and the layer contracts. Its
-README maps each SOLID principle to the file that shows it.
+`examples/order-pricing` is one domain behind two interfaces: a CLI and a
+FastAPI REST API (problem+json errors, request-id middleware, JSON logs,
+pagination, OpenAPI). It has 63 tests at 99% coverage, passes mypy strict
+and ruff, and enforces its layer contracts. Its README maps every principle
+to a file.
 
 ```bash
 cd examples/order-pricing && make install && make check
+APP_LOG_JSON=true uv run order-pricing-api      # then open http://127.0.0.1:8000/docs
+```
+
+## Develop the kit
+
+```bash
+uv sync && make check     # hooks: ruff + mypy --strict + 70 tests; example: full gate
 ```
 
 ## Customise
 
-- **Team rules:** edit `instructions/AGENTS.md` (one page, the single source for
-  all three tools), then re-run `install.sh`.
+- **Team rules:** edit `instructions/AGENTS.md` (one page, the single source
+  for all three tools), then re-run `install.sh`.
+- **Hook rules:** each hook keeps its rules in one table at the top of its
+  script (`RULES`, `SECRET_PATTERNS`, `DETECTORS`, ...). Add a case, add a
+  test in `hooks/tests/`, and run `make hooks`.
+- **New skill or agent:** add a folder with a `SKILL.md` under `skills/`, or a
+  `.md` under `agents/`; `install.sh` picks them up automatically.
 - **Thresholds:** function length, parameter count and complexity live in
-  `AGENTS.md`, the skills and the template's `[tool.ruff]` section. Keep them
-  in sync.
-- **Stack choices:** swap the frozen-dataclass settings for `pydantic-settings`,
-  or add FastAPI/SQLAlchemy adapters under `infrastructure/`. The domain stays
-  untouched.
-- **New skills:** add a folder with a `SKILL.md` under
-  `plugins/python-craft/skills/` and add its name to `SKILLS` in `install.sh`.
+  `AGENTS.md`, the skills and the template's `[tool.ruff]`. Keep them in
+  sync.

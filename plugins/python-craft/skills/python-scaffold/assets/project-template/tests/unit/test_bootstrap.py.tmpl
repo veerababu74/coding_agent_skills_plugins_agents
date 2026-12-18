@@ -1,6 +1,9 @@
+import json
+import logging
+
 import pytest
 
-from {{package_name}}.bootstrap import build_container
+from {{package_name}}.bootstrap import build_container, configure_logging
 from {{package_name}}.config import Environment, Settings
 
 
@@ -20,9 +23,21 @@ def test_settings_from_env_reads_prefixed_variables(monkeypatch: pytest.MonkeyPa
 
     assert settings.environment is Environment.PRODUCTION
     assert settings.log_level == "WARNING"
+    assert settings.log_json is True
 
 
 def test_system_clock_returns_timezone_aware_time() -> None:
     container = build_container(Settings())
 
     assert container.clock.now().tzinfo is not None
+
+
+def test_configure_logging_emits_json_with_service(capsys: pytest.CaptureFixture[str]) -> None:
+    configure_logging(Settings(log_json=True, service_name="svc"))
+
+    logging.getLogger("test").info("hello", extra={"order_id": "o-1"})
+
+    record = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert record["message"] == "hello"
+    assert record["service"] == "svc"
+    assert record["order_id"] == "o-1"

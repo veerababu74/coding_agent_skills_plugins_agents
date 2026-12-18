@@ -1,0 +1,32 @@
+---
+description: REST API rules for FastAPI, Flask and Django REST Framework - URLs, methods, status codes, schemas, problem-details errors, pagination, auth, thin handlers
+globs: **/api/**/*.py, **/routers/**/*.py, **/routes/**/*.py, **/views.py, **/views/**/*.py, **/serializers.py, **/schemas.py, **/blueprints/**/*.py, **/urls.py
+alwaysApply: false
+---
+
+# REST API rules
+
+Endpoints are adapters: parse and validate the request, call ONE application
+service or use case, map the result to a response schema. No business rules,
+queries or transactions in handlers, views or serializers.
+
+- **URLs**: `/v1/<plural-nouns>/{id}`, lowercase-hyphenated, max one nesting level, no verbs
+  (actions are sub-resources: `POST /v1/orders/{id}/cancellation`).
+- **Methods/status**: GET 200 · POST 201 + `Location` · PUT/PATCH 200 · DELETE 204 · 400 malformed ·
+  401 unauthenticated · 403 forbidden · 404 missing · 409 conflict · 422 validation · 429 rate-limited.
+- **Schemas**: separate input/output models (Pydantic `extra="forbid"`, DRF explicit `fields`, never
+  `"__all__"`); constraints declared; never return ORM objects; money as decimal strings; UTC ISO-8601.
+- **Errors**: domain errors map to HTTP in ONE place (exception handlers) as
+  `application/problem+json` (RFC 9457) with `type`, `title`, `status`, `detail`, `instance`,
+  `request_id`, plus `errors[]` for validation. Unexpected errors: generic 500, logged once with traceback.
+- **Collections**: always paginated, `limit` capped (<= 100).
+- **Security**: auth on all non-public routes; object-level authorisation on every id lookup;
+  `Idempotency-Key` for create-payment/order POSTs; CORS allow-list; no secrets in URLs.
+- **DI**: FastAPI `Annotated[X, Depends(get_x)]`; Flask app factory + `current_app.extensions`;
+  Django services/selectors. App factory `create_app(container)` so tests build isolated apps.
+- **Async** (FastAPI): `async def` only when everything awaited is async; else plain `def`.
+- **Logging**: request-id middleware + one access log line per request (see python-logging rule).
+- **Docs**: `summary`, `description`, documented error `responses`, field descriptions and examples.
+- **Tests**: through the test client: success, 422 cases, 404, 401/403, 409, pagination bounds.
+
+Full guides: `python-rest-api` skill (`references/fastapi.md`, `flask.md`, `django.md`, `rest-design.md`).

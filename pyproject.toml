@@ -1,0 +1,41 @@
+# Development config for the kit itself: lints, type-checks and tests the hook scripts.
+# (The example project has its own pyproject.toml.)
+[project]
+name = "python-craft-kit"
+version = "1.1.0"
+description = "Skills, agents, rules and hooks for production-grade Python."
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["mypy>=1.13", "pytest>=8.3", "ruff>=0.8"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["examples", "plugins/python-craft/skills/python-scaffold/assets"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "C4", "C90", "SIM", "RET", "PL", "S", "PT",
+          "D", "ANN", "ARG", "ERA", "T20", "BLE", "G", "LOG", "RUF"]
+ignore = ["D100", "D104", "D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"plugins/python-craft/hooks/tests/**" = ["S101", "S603", "S607", "D", "ANN", "PLR2004"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "plugins/python-craft/hooks/scripts"
+files = ["plugins/python-craft/hooks", "plugins/python-craft/skills/python-logging/assets"]
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+testpaths = ["plugins/python-craft/hooks/tests"]
+addopts = "-ra --strict-markers"

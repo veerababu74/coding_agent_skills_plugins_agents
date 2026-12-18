@@ -2,15 +2,40 @@
 
 A small but complete service that shows the kit's standards working together.
 Read it before writing your own feature: every rule in `AGENTS.md` appears here
-in real, tested code (38 tests, 99% coverage, mypy strict, ruff clean, layer
-contracts enforced).
+in real, tested code: a CLI **and** a FastAPI REST API over the same domain
+(63 tests, 99% coverage, mypy strict, ruff clean, layer contracts enforced).
 
 ```bash
 make install && make check
 uv run order-pricing --customer c-42 --line BOOK:12.50:2 --line PEN:1.20:10 \
     --discount bulk --param min_quantity=10 --param percent=20
 # order 53d9...: subtotal 37.00 - discount 2.40 = total 34.60
+
+APP_LOG_JSON=true uv run order-pricing-api          # http://127.0.0.1:8000/docs
+curl -i -X POST localhost:8000/v1/orders -H 'content-type: application/json' \
+  -d '{"customer_id":"c-42","lines":[{"sku":"BOOK","unit_price":"12.50","quantity":2}],
+       "discount":{"kind":"percentage","params":{"percent":"10"}}}'
+# HTTP/1.1 201 Created · Location: .../v1/orders/<id> · X-Request-ID: ...
 ```
+
+## REST API (`interfaces/api/`)
+
+| Endpoint | Behaviour |
+|---|---|
+| `POST /v1/orders` | 201 + `Location`; 422 problem+json with per-field `errors` |
+| `GET /v1/orders/{id}` | 200, or 404 problem+json |
+| `GET /v1/orders?limit=&offset=` | Paginated (`limit` capped at 100), `next_offset` |
+| `GET /health/live`, `/health/ready` | Probes |
+
+- `app.py`: app factory; `dependencies.py`: `Annotated[..., Depends()]` providers
+- `schemas.py`: separate input/output models, `extra="forbid"`, money as strings
+- `errors.py`: the **one** domain-error-to-HTTP mapping (RFC 9457 problem details)
+- `middleware.py`: request id (accepted or generated, echoed, bound to all logs),
+  one access-log line per request, last-resort 500 without leaking internals
+- `logging_config.py`: JSON logs with `service`, `request_id`, redaction
+
+The domain and application layers did not change when the API was added:
+that is the architecture working.
 
 ## Where to find each principle
 
@@ -29,6 +54,9 @@ uv run order-pricing --customer c-42 --line BOOK:12.50:2 --line PEN:1.20:10 \
 | **Value objects** | `domain/models.py` | Frozen dataclasses validate in `__post_init__`; invalid states can't exist |
 | **Error hierarchy** | `domain/errors.py` | `AppError` root; CLI maps domain errors to exit code 2 |
 | **Fakes over mocks** | `tests/conftest.py` | `FixedClock`, `RecordingEventPublisher`, `InMemoryOrderRepository` |
+| **Adapter (HTTP)** | `interfaces/api/` | Routes translate HTTP <-> use cases; zero business rules |
+| **Structured logging** | `logging_config.py`, `middleware.py` | Constant messages + `extra`, request id on every line |
+| **API tests** | `tests/api/` | Status codes, headers and problem bodies through `TestClient` |
 
 ## Try extending it
 Add a "buy X get Y free" discount: one dataclass in `domain/discounts.py`, one

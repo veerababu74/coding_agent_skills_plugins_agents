@@ -53,6 +53,34 @@ inheritance (max 2 levels). No Singletons, no Service Locator.
 - Typed settings from environment, loaded once; no hard-coded secrets/URLs/paths.
 - Timeouts on all external calls; bounded retries only for idempotent operations.
 
+## REST APIs (FastAPI / Flask / Django REST Framework)
+- Endpoints are thin adapters: validate input schema -> call one application service -> map to an
+  output schema. No business rules, queries or transactions in routes, views or serializers.
+- `/v1/<plural-nouns>/{id}`; correct methods and status codes (201 + `Location`, 204, 404, 409, 422).
+- Separate input/output schemas; reject unknown fields; never return ORM objects; money as decimal
+  strings; timestamps ISO-8601 UTC.
+- Errors: map domain errors in ONE place to `application/problem+json` (RFC 9457) with `request_id`;
+  generic 500 for unexpected errors.
+- Paginate every collection with a capped `limit`; authenticate non-public routes; check
+  object-level authorisation on every id; `Idempotency-Key` on create-payment/order POSTs.
+- App factory `create_app(...)`; dependencies injected (`Annotated[..., Depends()]`, app extensions,
+  Django services/selectors). In FastAPI, `async def` only when all awaited I/O is async.
+- Document every endpoint (summary, description, error responses, examples) and test it through the
+  framework's test client.
+
+## Logging
+- Configure once in the entry point (`logging_config.configure_logging`); JSON in production.
+- `getLogger(__name__)`; constant messages with data in `extra`; no f-strings in log calls; no `print`.
+- Bind `request_id` via middleware with `log_context`; one access log line per request.
+- Log each exception once with `logger.exception` where handled; 4xx are not ERROR.
+- Never log secrets, tokens or personal data.
+
+## Comments and docstrings
+- Google-style docstrings on all public modules, classes, functions and endpoints: purpose,
+  Args/Returns/Raises.
+- Comments explain *why* (rules, decisions, workarounds with links), never restate code.
+- No commented-out code; `TODO(TICKET-123)` only; every `noqa` / `type: ignore` has a reason.
+
 ## Testing
 - pytest; most tests are fast unit tests of domain/application using in-memory **fakes**
   (not mocks of our own code, no `patch` of internal modules).
@@ -60,7 +88,12 @@ inheritance (max 2 levels). No Singletons, no Service Locator.
 - One behaviour per test, AAA layout, `test_<unit>_<behaviour>_<condition>` names.
 - Every bug fix starts with a failing test. Coverage floor 85%.
 
-## Skills
-Detailed guidance lives in the skills `python-production-code` (with references on
-SOLID, patterns, architecture, testing), `python-code-review`, `python-refactor`
-and `python-scaffold`. Load the relevant one for any substantial task.
+## Skills and agents
+Detailed guidance lives in the skills `python-production-code` (references on SOLID,
+patterns, architecture, testing), `python-rest-api` (FastAPI, Flask and Django guides),
+`python-logging`, `python-docs-comments`, `python-code-review`, `python-refactor` and
+`python-scaffold`. Load the relevant one for any substantial task.
+
+Sub-agents (where supported): `python-architect` and `api-designer` (design first),
+`test-engineer`, `docs-writer`, `debugger`, and the reviewers `python-reviewer`,
+`api-reviewer` and `security-auditor`.

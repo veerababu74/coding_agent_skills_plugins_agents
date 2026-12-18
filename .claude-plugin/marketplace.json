@@ -1,18 +1,32 @@
 {
   "name": "python-craft-kit",
-  "owner": { "name": "python-craft-kit maintainers" },
+  "owner": {
+    "name": "python-craft-kit maintainers"
+  },
   "metadata": {
     "description": "Production-grade Python: SOLID, design patterns, clean architecture.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "python-craft",
       "source": "./plugins/python-craft",
-      "description": "Skills, agents and quality-gate hooks for writing, reviewing, refactoring and scaffolding production-grade Python.",
-      "version": "1.0.0",
+      "description": "Write, review, refactor and scaffold production-grade Python: SOLID, design patterns, clean architecture, REST APIs (FastAPI/Flask/Django), structured logging and docs. 7 skills, 8 sub-agents, 6 safety and quality hooks.",
+      "version": "1.1.0",
       "category": "development",
-      "keywords": ["python", "solid", "design-patterns", "clean-architecture", "code-review"]
+      "keywords": [
+        "python",
+        "solid",
+        "design-patterns",
+        "clean-architecture",
+        "code-review",
+        "fastapi",
+        "flask",
+        "django",
+        "rest-api",
+        "logging",
+        "hooks"
+      ]
     }
   ]
 }

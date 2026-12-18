@@ -72,6 +72,7 @@ Tests build the same objects with fakes, without patching.
 ```python
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="MYSVC_", env_file=".env")
     database_url: str
@@ -90,11 +91,15 @@ class Settings(BaseSettings):
 class AppError(Exception):
     """Root of every error this application raises on purpose."""
 
+
 class DomainError(AppError): ...
+
+
 class OrderNotFoundError(DomainError):
     def __init__(self, order_id: OrderId) -> None:
         super().__init__(f"Order {order_id} not found")
         self.order_id = order_id
+
 
 class InfrastructureError(AppError): ...
 ```

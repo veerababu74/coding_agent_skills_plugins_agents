@@ -26,12 +26,15 @@ def test_settings_from_env_reads_prefixed_variables(monkeypatch: pytest.MonkeyPa
     monkeypatch.setenv("APP_ENV", "production")
     monkeypatch.setenv("APP_LOG_LEVEL", "warning")
     monkeypatch.setenv("APP_ORDERS_FILE", "/data/orders.json")
+    monkeypatch.setenv("APP_SERVICE_NAME", "orders")
 
     settings = Settings.from_env()
 
     assert settings.environment is Environment.PRODUCTION
     assert settings.log_level == "WARNING"
     assert settings.orders_file == Path("/data/orders.json")
+    assert settings.log_json is True
+    assert settings.service_name == "orders"
 
 
 def test_system_clock_returns_timezone_aware_time() -> None:

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Self
 
 ENV_PREFIX = "APP_"
+TRUE_VALUES = frozenset({"1", "true", "yes", "on"})
 
 
 class Environment(StrEnum):
@@ -19,18 +20,33 @@ class Environment(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Settings:
-    """Immutable configuration. ``orders_file=None`` keeps orders in memory."""
+    """Immutable configuration.
+
+    Attributes:
+        environment: Where the process runs; drives safe defaults.
+        log_level: Minimum log level for application loggers.
+        log_json: JSON log lines (production) instead of readable console output.
+        service_name: Added to every log line to tell services apart.
+        orders_file: JSON storage file; ``None`` keeps orders in memory.
+    """
 
     environment: Environment = Environment.DEVELOPMENT
     log_level: str = "INFO"
+    log_json: bool = False
+    service_name: str = "order-pricing"
     orders_file: Path | None = None
 
     @classmethod
     def from_env(cls) -> Self:
         """Build settings from ``APP_*`` environment variables."""
+        environment = Environment(os.getenv(f"{ENV_PREFIX}ENV", Environment.DEVELOPMENT))
         orders_file = os.getenv(f"{ENV_PREFIX}ORDERS_FILE")
+        # JSON logs default to on in production, off elsewhere, unless set explicitly.
+        default_json = "true" if environment is Environment.PRODUCTION else "false"
         return cls(
-            environment=Environment(os.getenv(f"{ENV_PREFIX}ENV", Environment.DEVELOPMENT)),
+            environment=environment,
             log_level=os.getenv(f"{ENV_PREFIX}LOG_LEVEL", "INFO").upper(),
+            log_json=os.getenv(f"{ENV_PREFIX}LOG_JSON", default_json).lower() in TRUE_VALUES,
+            service_name=os.getenv(f"{ENV_PREFIX}SERVICE_NAME", "order-pricing"),
             orders_file=Path(orders_file) if orders_file else None,
         )

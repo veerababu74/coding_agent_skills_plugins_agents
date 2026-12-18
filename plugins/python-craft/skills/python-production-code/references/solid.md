@@ -17,9 +17,9 @@ class OrderService:
         if not data.get("items"):
             raise ValueError("empty")
         total = sum(i["price"] * i["qty"] for i in data["items"])
-        conn = psycopg.connect("postgres://prod")          # hidden I/O
+        conn = psycopg.connect("postgres://prod")  # hidden I/O
         conn.execute("INSERT INTO orders ...", (total,))
-        smtplib.SMTP("mail").sendmail(...)                  # side effect
+        smtplib.SMTP("mail").sendmail(...)  # side effect
 ```
 
 ```python
@@ -61,7 +61,7 @@ def shipping_cost(method: str, weight: Decimal) -> Decimal:
         return weight * Decimal("1.0")
     elif method == "express":
         return weight * Decimal("2.5") + 5
-    elif method == "drone":   # edit #3 to this function...
+    elif method == "drone":  # edit #3 to this function...
         ...
 ```
 
@@ -70,18 +70,23 @@ def shipping_cost(method: str, weight: Decimal) -> Decimal:
 class ShippingStrategy(Protocol):
     def cost(self, weight: Decimal) -> Decimal: ...
 
+
 @dataclass(frozen=True, slots=True)
 class StandardShipping:
     rate: Decimal = Decimal("1.0")
+
     def cost(self, weight: Decimal) -> Decimal:
         return weight * self.rate
+
 
 @dataclass(frozen=True, slots=True)
 class ExpressShipping:
     rate: Decimal = Decimal("2.5")
     surcharge: Decimal = Decimal("5")
+
     def cost(self, weight: Decimal) -> Decimal:
         return weight * self.rate + self.surcharge
+
 
 SHIPPING_STRATEGIES: Mapping[str, ShippingStrategy] = {
     "standard": StandardShipping(),
@@ -105,6 +110,8 @@ or return a different kind of thing.
 # BAD: ReadOnlyRepository breaks callers that expect add() to work
 class Repository:
     def add(self, item: Item) -> None: ...
+
+
 class ReadOnlyRepository(Repository):
     def add(self, item: Item) -> None:
         raise NotImplementedError
@@ -114,6 +121,8 @@ class ReadOnlyRepository(Repository):
 # GOOD: model the real capabilities (see ISP) instead of inheriting and refusing
 class ItemReader(Protocol):
     def get(self, item_id: ItemId) -> Item: ...
+
+
 class ItemWriter(Protocol):
     def add(self, item: Item) -> None: ...
 ```
@@ -140,6 +149,7 @@ class UserStore(Protocol):
 # GOOD: role interfaces; one concrete class may implement several
 class ActiveUserLister(Protocol):
     def list_active(self) -> Iterable[User]: ...
+
 
 class MonthlyReport:
     def __init__(self, users: ActiveUserLister) -> None:
@@ -170,6 +180,7 @@ class SubscriptionRenewer:
 # GOOD: inject the port and the clock; trivial to test and to swap
 class Clock(Protocol):
     def now(self) -> datetime: ...
+
 
 class SubscriptionRenewer:
     def __init__(self, subscriptions: SubscriptionRepository, clock: Clock) -> None:

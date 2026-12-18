@@ -1,7 +1,21 @@
 {
   "name": "python-craft",
-  "version": "1.0.0",
-  "description": "Write, review, refactor and scaffold production-grade Python that follows SOLID, fitting design patterns and clean architecture. Includes an auto ruff format/lint gate on every edit.",
-  "author": { "name": "python-craft-kit maintainers" },
-  "keywords": ["python", "solid", "design-patterns", "clean-architecture", "code-review"]
+  "version": "1.1.0",
+  "description": "Write, review, refactor and scaffold production-grade Python: SOLID, design patterns, clean architecture, REST APIs (FastAPI/Flask/Django), structured logging and docs. 7 skills, 8 sub-agents, 6 safety and quality hooks.",
+  "author": {
+    "name": "python-craft-kit maintainers"
+  },
+  "keywords": [
+    "python",
+    "solid",
+    "design-patterns",
+    "clean-architecture",
+    "code-review",
+    "fastapi",
+    "flask",
+    "django",
+    "rest-api",
+    "logging",
+    "hooks"
+  ]
 }

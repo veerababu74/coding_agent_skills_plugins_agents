@@ -32,6 +32,7 @@
 def orders() -> InMemoryOrderRepository:
     return InMemoryOrderRepository()
 
+
 def test_place_order_stores_order_with_discounted_total(orders: InMemoryOrderRepository) -> None:
     service = PlaceOrder(orders=orders, pricing=PercentageDiscount(Decimal("10")))
     command = PlaceOrderCommand(customer_id="c-1", lines=[line("book", "20.00", qty=2)])
@@ -39,6 +40,7 @@ def test_place_order_stores_order_with_discounted_total(orders: InMemoryOrderRep
     order_id = service.execute(command)
 
     assert orders.get(order_id).total == Decimal("36.00")
+
 
 def test_place_order_rejects_empty_order(orders: InMemoryOrderRepository) -> None:
     service = PlaceOrder(orders=orders, pricing=NoDiscount())

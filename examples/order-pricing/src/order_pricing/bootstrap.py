@@ -1,9 +1,9 @@
 """Composition root: the single place where concrete implementations are chosen."""
 
-import logging
 from dataclasses import dataclass
 
 from order_pricing.application.place_order import PlaceOrder
+from order_pricing.application.queries import OrderQueries
 from order_pricing.config import Settings
 from order_pricing.domain.ports import Clock, OrderRepository
 from order_pricing.infrastructure.clock import SystemClock
@@ -12,6 +12,10 @@ from order_pricing.infrastructure.repositories import (
     InMemoryOrderRepository,
     JsonFileOrderRepository,
 )
+from order_pricing.logging_config import configure_logging as _configure_logging
+
+# Third-party loggers that are too chatty at INFO for production.
+QUIET_LOGGERS = {"uvicorn.access": "WARNING", "httpx": "WARNING"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,13 +26,16 @@ class Container:
     clock: Clock
     orders: OrderRepository
     place_order: PlaceOrder
+    order_queries: OrderQueries
 
 
 def configure_logging(settings: Settings) -> None:
     """Configure process-wide logging once, at startup."""
-    logging.basicConfig(
+    _configure_logging(
         level=settings.log_level,
-        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+        json_output=settings.log_json,
+        service=settings.service_name,
+        quiet_loggers=QUIET_LOGGERS,
     )
 
 
@@ -51,4 +58,5 @@ def build_container(settings: Settings | None = None) -> Container:
         clock=clock,
         orders=orders,
         place_order=PlaceOrder(orders=orders, events=events, clock=clock),
+        order_queries=OrderQueries(orders),
     )

@@ -101,3 +101,7 @@ and patterns added "for the future" (YAGNI).
 - `references/design-patterns.md`: when/when-not and idiomatic Python code
 - `references/architecture.md`: layout, layers, composition root, config, errors
 - `references/testing.md`: test strategy, fakes, fixtures, coverage
+
+Related skills: `python-rest-api` for HTTP endpoints (FastAPI, Flask,
+Django), `python-logging` for logging setup and log quality,
+`python-docs-comments` for docstrings, comments and API docs.
