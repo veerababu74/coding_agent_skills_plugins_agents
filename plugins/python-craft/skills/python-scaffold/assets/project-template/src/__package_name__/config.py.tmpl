@@ -1,0 +1,32 @@
+"""Typed application settings loaded once from the environment."""
+
+import os
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Self
+
+ENV_PREFIX = "APP_"
+
+
+class Environment(StrEnum):
+    """Deployment environments."""
+
+    DEVELOPMENT = "development"
+    TEST = "test"
+    PRODUCTION = "production"
+
+
+@dataclass(frozen=True, slots=True)
+class Settings:
+    """Immutable configuration. Swap for pydantic-settings if you need richer validation."""
+
+    environment: Environment = Environment.DEVELOPMENT
+    log_level: str = "INFO"
+
+    @classmethod
+    def from_env(cls) -> Self:
+        """Build settings from ``APP_*`` environment variables."""
+        return cls(
+            environment=Environment(os.getenv(f"{ENV_PREFIX}ENV", Environment.DEVELOPMENT)),
+            log_level=os.getenv(f"{ENV_PREFIX}LOG_LEVEL", "INFO").upper(),
+        )

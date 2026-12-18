@@ -1,0 +1,22 @@
+---
+description: Production-readiness review checklist for Python code; invoke with @python-review
+globs:
+alwaysApply: false
+---
+
+# Python code review
+
+Run `ruff check .`, `ruff format --check .`, `mypy .`, `pytest -q` first and include results.
+
+Check, most severe first:
+1. **BLOCKER**: correctness (edge cases, None/empty, float money, timezones, leaks, mutable defaults),
+   security (injection, `eval`/`pickle` on input, secrets, missing timeouts, `verify=False`).
+2. **MAJOR**: SOLID violations (god classes, growing conditionals, LSP breaks, fat interfaces,
+   business logic creating clients/reading env/calling `now()`), layer violations, missing/misused
+   patterns (including over-engineering), broad excepts, lost tracebacks, untested behaviour,
+   mocks of our own code.
+3. **MINOR** (max 5): naming, nesting, magic values, docstrings, typing gaps.
+
+For each finding: `file:line`, problem, why it matters, minimal fix snippet.
+End with "What's good" (1-3 bullets) and a verdict: Approve / Approve with changes / Request changes.
+Do not edit code unless asked.

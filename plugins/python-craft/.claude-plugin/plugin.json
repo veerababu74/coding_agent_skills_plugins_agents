@@ -1,0 +1,7 @@
+{
+  "name": "python-craft",
+  "version": "1.0.0",
+  "description": "Write, review, refactor and scaffold production-grade Python that follows SOLID, fitting design patterns and clean architecture. Includes an auto ruff format/lint gate on every edit.",
+  "author": { "name": "python-craft-kit maintainers" },
+  "keywords": ["python", "solid", "design-patterns", "clean-architecture", "code-review"]
+}

@@ -1,0 +1,28 @@
+import pytest
+
+from {{package_name}}.bootstrap import build_container
+from {{package_name}}.config import Environment, Settings
+
+
+def test_build_container_uses_given_settings() -> None:
+    settings = Settings(environment=Environment.TEST, log_level="DEBUG")
+
+    container = build_container(settings)
+
+    assert container.settings is settings
+
+
+def test_settings_from_env_reads_prefixed_variables(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("APP_LOG_LEVEL", "warning")
+
+    settings = Settings.from_env()
+
+    assert settings.environment is Environment.PRODUCTION
+    assert settings.log_level == "WARNING"
+
+
+def test_system_clock_returns_timezone_aware_time() -> None:
+    container = build_container(Settings())
+
+    assert container.clock.now().tzinfo is not None

@@ -1,0 +1,15 @@
+"""Abstractions the domain and application layers depend on.
+
+Infrastructure provides the implementations; ``bootstrap.py`` wires them.
+"""
+
+from datetime import datetime
+from typing import Protocol
+
+
+class Clock(Protocol):
+    """Source of the current time, injectable for deterministic tests."""
+
+    def now(self) -> datetime:
+        """Return the current timezone-aware time."""
+        ...

@@ -1,0 +1,25 @@
+---
+description: Core production Python rules - SOLID, typing, naming, errors, logging
+globs: **/*.py
+alwaysApply: false
+---
+
+# Python core rules (auto-attached to every .py file)
+
+Follow `AGENTS.md` at the repo root. Highest-impact rules while editing:
+
+- **Single responsibility**: functions <= ~30 lines and <= 4 params; split classes that
+  validate + compute + persist + notify into collaborators orchestrated by a service.
+- **Depend on Protocols**, injected through `__init__`. Never instantiate DB/HTTP
+  clients, read `os.environ`, or call `datetime.now()` inside business logic.
+- **Extend, don't edit**: a growing `if/elif` on a kind/type -> Strategy + registry.
+- **Types**: full hints, mypy strict; frozen slotted dataclasses for values; `Decimal`
+  for money; `Enum` for fixed sets; tz-aware datetimes; no unexplained `Any`.
+- **Errors**: raise specific `AppError` subclasses, `raise ... from exc`, catch narrowly.
+- **Logging**: `logger = logging.getLogger(__name__)`; no `print`; no secrets in logs.
+- **Readability**: intent-revealing names, guard clauses, nesting <= 3, named constants,
+  Google docstrings on public API explaining *why*.
+- **Never**: mutable default args, global mutable state, bare `except`, commented-out
+  code, `utils.py` dumping grounds, Singletons, patterns without a named problem.
+
+After editing, run `ruff format`, `ruff check --fix`, `mypy`, `pytest` and fix findings.

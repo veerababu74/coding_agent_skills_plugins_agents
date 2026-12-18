@@ -1,0 +1,30 @@
+"""Composition root: the single place where concrete implementations are chosen."""
+
+import logging
+from dataclasses import dataclass
+
+from {{package_name}}.config import Settings
+from {{package_name}}.domain.ports import Clock
+from {{package_name}}.infrastructure.clock import SystemClock
+
+
+@dataclass(frozen=True, slots=True)
+class Container:
+    """Fully wired application objects handed to the interfaces layer."""
+
+    settings: Settings
+    clock: Clock
+
+
+def configure_logging(settings: Settings) -> None:
+    """Configure process-wide logging once, at startup."""
+    logging.basicConfig(
+        level=settings.log_level,
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
+
+
+def build_container(settings: Settings | None = None) -> Container:
+    """Wire the application. Tests can pass their own settings or build fakes directly."""
+    resolved = settings or Settings.from_env()
+    return Container(settings=resolved, clock=SystemClock())

@@ -1,0 +1,108 @@
+[project]
+name = "{{project_name}}"
+version = "0.1.0"
+description = "{{description}}"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+{{project_name}} = "{{package_name}}.interfaces.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "import-linter>=2.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{package_name}}"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",   # pycodestyle, pyflakes
+    "I",             # isort
+    "N",             # pep8-naming
+    "UP",            # pyupgrade
+    "B",             # bugbear
+    "C4",            # comprehensions
+    "C90",           # mccabe complexity
+    "SIM",           # simplify
+    "RET",           # return statements
+    "PL",            # pylint (incl. too-many-args/branches)
+    "S",             # bandit security
+    "PT",            # pytest style
+    "D",             # docstrings
+    "ANN",           # annotations
+    "ARG",           # unused arguments
+    "ERA",           # commented-out code
+    "T20",           # print statements
+    "BLE",           # blind except
+    "RUF",
+]
+ignore = ["D100", "D104", "D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "D", "ANN", "PLR2004"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+mypy_path = "src"
+files = ["src", "tests"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config --cov={{package_name}} --cov-report=term-missing --cov-fail-under=85"
+markers = ["integration: tests that touch real infrastructure"]
+
+[tool.coverage.run]
+branch = true
+omit = ["*/interfaces/cli.py"]
+
+# ---------------------------------------------------------------- layering
+[tool.importlinter]
+root_package = "{{package_name}}"
+
+[[tool.importlinter.contracts]]
+name = "Layers point inward"
+type = "layers"
+layers = [
+    "{{package_name}}.interfaces",
+    "{{package_name}}.bootstrap",
+    "{{package_name}}.infrastructure",
+    "{{package_name}}.application",
+    "{{package_name}}.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain is pure"
+type = "forbidden"
+source_modules = ["{{package_name}}.domain"]
+forbidden_modules = ["{{package_name}}.infrastructure", "{{package_name}}.interfaces", "{{package_name}}.application"]

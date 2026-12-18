@@ -1,0 +1,25 @@
+---
+description: Use when creating new Python modules, services, features or packages, or deciding where code belongs (layers, composition root, config, dependency injection)
+globs:
+alwaysApply: false
+---
+
+# Python architecture
+
+```
+src/<pkg>/
+├── domain/          # entities, value objects, policies, errors, ports.py (Protocols). No I/O, no frameworks.
+├── application/     # use cases: orchestrate domain via ports. Input = frozen dataclass commands.
+├── infrastructure/  # adapters implementing ports: SQL, HTTP clients, files, queues.
+├── interfaces/      # CLI / REST / workers: parse input, call use case, format output. No business logic.
+├── config.py        # typed settings from env, loaded once
+└── bootstrap.py     # composition root - the ONLY place concretes are constructed and wired
+```
+
+- Dependencies point inward: interfaces -> application -> domain; infrastructure implements domain ports.
+- Large systems: split by feature first (`orders/`, `billing/`), then by layer inside each.
+- Before writing a multi-module feature, write a short plan: files + responsibility + layer,
+  Protocol signatures, pattern choice with the problem it solves, data flow, test plan.
+- Repositories return domain objects (never ORM rows/dicts); one per aggregate.
+- Wrap every third-party SDK in an Adapter that translates its exceptions into ours.
+- Async: choose per service; async ports end-to-end; no blocking I/O inside `async def`.

@@ -1,0 +1,18 @@
+{
+  "name": "python-craft-kit",
+  "owner": { "name": "python-craft-kit maintainers" },
+  "metadata": {
+    "description": "Production-grade Python: SOLID, design patterns, clean architecture.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "python-craft",
+      "source": "./plugins/python-craft",
+      "description": "Skills, agents and quality-gate hooks for writing, reviewing, refactoring and scaffolding production-grade Python.",
+      "version": "1.0.0",
+      "category": "development",
+      "keywords": ["python", "solid", "design-patterns", "clean-architecture", "code-review"]
+    }
+  ]
+}
