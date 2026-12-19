@@ -3,11 +3,12 @@
 This guide assumes you have never used AI coding tools beyond chatting. By the
 end you will know:
 
-1. What **instructions**, **skills**, **agents**, **hooks** and **plugins**
-   are, why they exist and how they work inside the tool.
+1. What **instructions**, **skills**, **agents**, **hooks**, **plugins** and
+   **marketplaces** are, why they exist and how they work inside the tool.
 2. How to install and use this kit in **Claude Code**, **Cursor** and
-   **GitHub Copilot**.
-3. How to build **your own** skill, agent, hook, rule and plugin, step by step.
+   **GitHub Copilot**, from a marketplace or per project.
+3. How to build **your own** skill, agent, hook, rule, plugin and
+   marketplace, step by step.
 
 Read it top to bottom once. After that, use the table of contents to jump
 back to what you need.
@@ -236,16 +237,12 @@ optionally slash commands and MCP servers) with a small manifest file, so
 people can install everything with one command.
 
 ```
-plugins/python-craft/
+plugins/claude-code/
 ├── .claude-plugin/plugin.json    # name, version, description
 ├── skills/                       # 22 skills
 ├── agents/                       # 13 agents
 └── hooks/hooks.json + scripts/   # 11 hooks
 ```
-
-A **marketplace** is a list of plugins. Ours is `.claude-plugin/marketplace.json`
-at the kit's root, which makes this repository installable with
-`/plugin marketplace add <github-user>/python-craft-kit`.
 
 **Why we need it:** without a plugin, everyone copies folders by hand and the
 copies drift apart. A plugin gives a version number (1.6.0), one-command
@@ -255,9 +252,71 @@ install, and one-command upgrade.
 
 | | Plugin | `install.sh` |
 |---|---|---|
-| Tools | Claude Code (Copilot CLI has plugins too) | Claude Code, Codex, Cursor |
+| Tools | Claude Code, Cursor, GitHub Copilot | Claude Code, Cursor, GitHub Copilot, Codex |
 | Where it lives | Your user settings: every project | Inside one project's folder |
 | Best for | Just you, across all your projects | A team: commit the files, everyone gets the same setup |
+
+### 2.6 Marketplaces (where plugins are shared)
+
+**What it is:** a catalog of plugins, like an app store, stored as one JSON
+file in a Git repository. It lists each plugin's name, description, version
+and the folder (its `source`) where the plugin's files are.
+
+```json
+{
+  "name": "python-craft-kit",
+  "owner": { "name": "python-craft-kit maintainers" },
+  "plugins": [
+    {
+      "name": "python-craft",
+      "source": "./plugins/claude-code",
+      "description": "Production-grade Python ...",
+      "version": "1.6.0"
+    }
+  ]
+}
+```
+
+**Why we need it:** a plugin on its own is just a folder. A marketplace gives
+people one address to add (`veerababu74/coding_agent_skills_plugins_agents`), a list to browse, and versions to update
+to. Your team can also run its own private marketplace for internal plugins.
+
+**How it works inside the tool:**
+
+1. **You add the marketplace once**, giving the GitHub repository
+   (`owner/repo`), a Git URL or a local folder.
+2. **The tool downloads the repository** and reads its marketplace file.
+   Each tool looks in its **own** place:
+
+   | Tool | Reads |
+   |---|---|
+   | Claude Code | `.claude-plugin/marketplace.json` |
+   | Cursor | `.cursor-plugin/marketplace.json` |
+   | GitHub Copilot | `.github/plugin/marketplace.json` |
+
+3. **You install a plugin by its id**, `PLUGIN@MARKETPLACE`. Both names come
+   from the JSON, not from the repository name. Ours is
+   `python-craft@python-craft-kit`.
+4. **The tool copies the plugin folder** into your user settings and loads
+   its skills, agents and hooks in every project.
+5. **Updating** re-reads the marketplace and pulls new versions.
+
+**Why this kit has one plugin per tool:** the tools agree on skills (the
+same `SKILL.md` folders work everywhere), but not on the rest:
+
+| | Claude Code | Cursor | GitHub Copilot |
+|---|---|---|---|
+| Plugin manifest | `.claude-plugin/plugin.json` | `.cursor-plugin/plugin.json` | `plugin.json` |
+| Agent files | `agents/NAME.md` | `agents/NAME.md` | `agents/NAME.agent.md`, Copilot tool names (`view`, `edit`, `bash`) |
+| Rules | — (uses `CLAUDE.md`) | `rules/*.mdc` | — (uses `AGENTS.md`) |
+| Hook events | `PostToolUse`, `Stop`... | `afterFileEdit`, `stop`... | `PostToolUse`, `Stop`... (its own JSON format) |
+| How a hook talks back | exit code 2 + message | JSON on stdout | JSON on stdout (`additionalContext`, `permissionDecision`) |
+| Plugin folder in hook commands | `${CLAUDE_PLUGIN_ROOT}` | `${CURSOR_PLUGIN_ROOT}` | the install folder `~/.copilot/installed-plugins/MARKETPLACE/PLUGIN` (`${PLUGIN_ROOT}` is documented only for MCP and LSP servers) |
+
+So the repository holds three marketplace files, each pointing to its own
+plugin folder. `plugins/claude-code` is the source; `scripts/build_plugins.py`
+generates `plugins/cursor` and `plugins/github-copilot` from it, so a change
+to a skill reaches all three tools with one `make plugins`.
 
 ---
 
@@ -358,11 +417,30 @@ Notice who does what:
 - **Python 3.11 or newer** available as `python3`. The hooks run with it.
 - In your project, the usual tools: `ruff`, `mypy`, `pytest`. The hooks use your
   project's own copies (through `uv run` if you have a `uv.lock`).
-- The kit folder somewhere on your computer, e.g. `~/python-craft-kit`.
+- For the per-project install only: the kit cloned on your computer, e.g.
+  `git clone https://github.com/veerababu74/coding_agent_skills_plugins_agents.git ~/python-craft-kit`.
+
+Each tool can install the kit in two ways:
+
+- **From the marketplace:** one command, works in all your projects. Best for yourself.
+- **Per project with `install.sh`:** copies the files into one project. Commit
+  them and every teammate gets the same setup, with nothing to install.
 
 ### 5.1 Claude Code
 
-**Option A: into one project (recommended for teams)**
+**From the marketplace**
+
+```text
+/plugin marketplace add veerababu74/coding_agent_skills_plugins_agents
+/plugin install python-craft@python-craft-kit
+```
+
+The same from a terminal: `claude plugin marketplace add veerababu74/coding_agent_skills_plugins_agents`, then
+`claude plugin install python-craft@python-craft-kit`. Plugin skills get a
+prefix: `/python-craft:python-fix`. Update with
+`/plugin marketplace update python-craft-kit`.
+
+**Per project**
 
 ```bash
 ~/python-craft-kit/install.sh /path/to/your-project --claude
@@ -383,27 +461,38 @@ Running it again upgrades in place. It appends to your existing
 `CLAUDE.md`/`AGENTS.md` and merges hooks into your settings; it never
 overwrites your own content.
 
-**Option B: as a plugin (for all your projects)**
-
-Push the kit to a GitHub repository, then in Claude Code:
-
-```text
-/plugin marketplace add <your-github-user>/python-craft-kit
-/plugin install python-craft@python-craft-kit
-```
-
-To try it locally without GitHub: `/plugin marketplace add ~/python-craft-kit`.
-Plugin skills get a prefix: `/python-craft:python-fix`.
-
 **Check it works**
 
 1. Start `claude` in your project.
-2. Type `/hooks`: you should see `SessionStart`, `PreToolUse`, `PostToolUse` and `Stop` entries.
-3. Type `/agents`: you should see `python-architect`, `data-architect` and the others.
-4. Type `/` and look for `python-fix` and the other skills.
-5. Ask: *"Which Python Craft skills apply to this project?"*
+2. Type `/plugin` (marketplace install): `python-craft` is listed and enabled.
+3. Type `/hooks`: you should see `SessionStart`, `PreToolUse`, `PostToolUse` and `Stop` entries.
+4. Type `/agents`: you should see `python-architect`, `data-architect` and the others.
+5. Type `/` and look for `python-fix` and the other skills.
+6. Ask: *"Which Python Craft skills apply to this project?"*
 
 ### 5.2 Cursor
+
+**From a marketplace**
+
+Cursor reviews plugins before listing them in its public marketplace. Until
+`python-craft` is listed there:
+
+- **Team marketplace** (Cursor Teams and Enterprise): an admin adds
+  `https://github.com/veerababu74/coding_agent_skills_plugins_agents` as a team marketplace, and team members install
+  `python-craft` from the marketplace panel.
+- **Local plugin** (anyone):
+
+  ```bash
+  mkdir -p ~/.cursor/plugins/local
+  cp -R ~/python-craft-kit/plugins/cursor ~/.cursor/plugins/local/python-craft
+  ```
+
+  Then run *Developer: Reload Window*.
+
+Menu names change between Cursor versions; see
+[Cursor's plugin docs](https://cursor.com/docs/plugins) if a step looks different.
+
+**Per project**
 
 ```bash
 ~/python-craft-kit/install.sh /path/to/your-project --cursor
@@ -426,48 +515,54 @@ the rules cover what they would say.
 name the skill or agent: *"Use the python-fix skill on src/billing."*
 
 **Check it works:** in *Cursor Settings*, look at **Rules** (you should see the
-`.mdc` files) and **Hooks**. Make a small edit through the agent and look at the
-hook output in the Hooks log.
-
-**For all your projects:** paste `instructions/AGENTS.md` into
-*Cursor Settings → Rules → User Rules*.
+`.mdc` files), **Skills** and **Hooks**. Make a small edit through the agent and
+look at the hook output in the Hooks log.
 
 ### 5.3 GitHub Copilot
 
-The installer has no `--copilot` option yet, but most of the kit still
-works, because Copilot reads the same open formats:
-
-| Piece | Works in Copilot? | How |
-|---|---|---|
-| Rules | Yes | Copilot reads `AGENTS.md`. For older setups also copy it to `.github/copilot-instructions.md` |
-| Skills | Yes | Copilot reads `SKILL.md` folders from `.github/skills/`, `.claude/skills/` or `.agents/skills/` |
-| Agents | Needs converting | Copilot expects `.github/agents/<name>.agent.md` and uses its own tool names |
-| Hooks | Needs new wiring | Copilot reads `.github/hooks/*.json` (GitHub.com and Copilot CLI; partly in VS Code) in its own format |
-
-**Steps for rules and skills:**
+**From the marketplace: Copilot CLI**
 
 ```bash
-~/python-craft-kit/install.sh /path/to/your-project --claude --no-hooks
-cd /path/to/your-project
-mkdir -p .github && cp AGENTS.md .github/copilot-instructions.md
+copilot plugin marketplace add veerababu74/coding_agent_skills_plugins_agents
+copilot plugin install python-craft@python-craft-kit
+copilot plugin list          # python-craft should be enabled
 ```
 
-Then in VS Code open Copilot Chat in **Agent** mode and ask normally, or
-name the skill: *"Use the python-sqlalchemy skill to add an invoices table."*
+In a session, `/skills list` shows the skills and `/agent` the agents.
+Update with `copilot plugin update python-craft`.
 
-Without hooks, nothing *forces* the checks in Copilot. Run them yourself, or
-in CI:
+**From the marketplace: VS Code**
+
+1. Command Palette → **Chat: Manage Plugin Marketplaces** → **Add Marketplace...**
+2. Enter `veerababu74/coding_agent_skills_plugins_agents`.
+3. Open **Customize** in the Chat panel, search for `python-craft`, select **Install**.
+
+VS Code supports Copilot hooks only in part, so some automatic checks may not
+run there.
+
+**Per project (also for the Copilot cloud agent)**
 
 ```bash
-python tools/design_check.py src
-python tools/security_check.py src
-python tools/framework_check.py src
+~/python-craft-kit/install.sh /path/to/your-project --copilot
 ```
 
-Copilot's formats are changing quickly. Check the current docs:
-[skills](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills),
-[custom agents](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli),
-[customization cheat sheet](https://docs.github.com/en/copilot/reference/customization-cheat-sheet).
+This creates:
+
+| Path | Contains |
+|---|---|
+| `AGENTS.md` | the always-on rules (Copilot reads it automatically) |
+| `.github/skills/` | the 22 skills |
+| `.github/agents/*.agent.md` | the 13 agents, with Copilot tool names |
+| `.github/hooks/python-craft/` + `.github/hooks/python-craft.json` | the 11 hooks |
+
+The Copilot cloud agent (assigned an issue on GitHub.com) reads these files
+from the repository, since it doesn't install plugins.
+
+**Good to know**
+
+- The hooks are `bash` commands. On Windows, use WSL.
+- Copilot CLI also reads `.claude/settings.json`. If a repository has both the
+  Claude Code and Copilot hooks, Copilot CLI runs both sets.
 
 ---
 
@@ -839,8 +934,98 @@ claude plugin validate .                      # checks the manifests
 **Step 6. Release new versions:** raise `version` in both JSON files, push,
 and users update from `/plugin`.
 
-Look at this kit's `plugins/python-craft/` and `.claude-plugin/marketplace.json`
+Look at this kit's `plugins/claude-code/` and `.claude-plugin/marketplace.json`
 for a full working example.
+
+**Step 7. Offer it in Cursor and GitHub Copilot too.** The same repository
+can be a marketplace for every tool. Add one marketplace file per tool, each
+pointing to a folder in that tool's format:
+
+```
+acme-python-plugins/
+├── .claude-plugin/marketplace.json   # "source": "./plugins/claude-code"
+├── .cursor-plugin/marketplace.json   # "source": "./plugins/cursor"
+├── .github/plugin/marketplace.json   # "source": "./plugins/github-copilot"
+└── plugins/
+    ├── claude-code/      .claude-plugin/plugin.json, skills/, agents/, hooks/hooks.json
+    ├── cursor/           .cursor-plugin/plugin.json, skills/, agents/, rules/, hooks/hooks.json
+    └── github-copilot/   plugin.json, skills/, agents/*.agent.md, hooks/hooks.json
+```
+
+The marketplace files have the same shape (`name`, `owner`, `plugins` with
+`name` and `source`). The differences are inside the plugin folders; see the
+table in [2.6 Marketplaces](#26-marketplaces-where-plugins-are-shared).
+
+- **Cursor manifest** `.cursor-plugin/plugin.json`:
+
+  ```json
+  {
+    "name": "acme-python",
+    "version": "0.1.0",
+    "description": "ACME's Celery skill, migration reviewer and no-print hook.",
+    "skills": "./skills/",
+    "agents": "./agents/",
+    "rules": "./rules/",
+    "hooks": "./hooks/hooks.json"
+  }
+  ```
+
+  Cursor hook file, with `${CURSOR_PLUGIN_ROOT}` for the plugin folder:
+
+  ```json
+  {
+    "version": 1,
+    "hooks": {
+      "afterFileEdit": [
+        { "command": "python3 \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/no_print.py\"" }
+      ]
+    }
+  }
+  ```
+
+- **Copilot manifest** `plugin.json` at the plugin's root:
+
+  ```json
+  {
+    "name": "acme-python",
+    "version": "0.1.0",
+    "description": "ACME's Celery skill, migration reviewer and no-print hook.",
+    "agents": "agents/",
+    "skills": "skills/",
+    "hooks": "hooks/hooks.json"
+  }
+  ```
+
+  Copilot agents are `agents/NAME.agent.md` with Copilot tool names, e.g.
+  `tools: ["view", "grep", "glob", "bash"]`. Copilot hook file:
+
+  ```json
+  {
+    "version": 1,
+    "hooks": {
+      "PostToolUse": [
+        {
+          "type": "command",
+          "matcher": "Edit|Write|edit|create",
+          "bash": "python3 \"${PLUGIN_ROOT:-$HOME/.copilot/installed-plugins/acme-python-plugins/acme-python}/hooks/scripts/no_print.py\"",
+          "timeoutSec": 15
+        }
+      ]
+    }
+  }
+  ```
+
+  The command uses `PLUGIN_ROOT` when Copilot provides it, and otherwise the
+  folder where Copilot installs marketplace plugins
+  (`installed-plugins/MARKETPLACE/PLUGIN`).
+
+  In Copilot, a post-edit hook talks to the model by printing
+  `{"additionalContext": "..."}` on stdout (exit code 2 only warns the user).
+  This kit's hook library handles that for you with `--dialect copilot`.
+
+Keep the skills in one place and generate the other folders with a small
+script, as this kit does with `scripts/build_plugins.py`. Otherwise the
+copies drift apart.
 
 ### 7.6 Which one should I build?
 
@@ -883,6 +1068,8 @@ If it's checkable by a program, make it a hook too.
 - **Exit code**: the number a program returns when it ends. `0` means success; this kit's hooks use `2` for "problem found".
 - **Matcher**: the part of a hook's wiring that says which tools it applies to, e.g. `Write|Edit`.
 - **Manifest**: a small JSON file describing a plugin or marketplace (`plugin.json`, `marketplace.json`).
+- **Marketplace**: a catalog of plugins in a Git repository, added once to a tool; plugins are then installed by `PLUGIN@MARKETPLACE`.
+- **Plugin id**: `python-craft@python-craft-kit` — the plugin name, then the marketplace name, both from the JSON files.
 - **Composition root**: the single place (`bootstrap.py`) where an application wires its parts together.
 - **Finding code**: the ID of a checker result, e.g. `PCF101`. The prefix tells you which checker produced it.
 

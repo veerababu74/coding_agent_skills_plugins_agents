@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Install the Python Craft Kit into a project for Claude Code, Codex and/or Cursor.
+# Install the Python Craft Kit into a project for Claude Code, Codex, Cursor and/or GitHub Copilot.
 #
-# Usage: ./install.sh <project-dir> [--claude] [--codex] [--cursor] [--all] [--no-hooks]
+# Usage: ./install.sh <project-dir> [--claude] [--codex] [--cursor] [--copilot] [--all] [--no-hooks]
 #        (no tool flag = --all). Safe to re-run: it updates the kit's own files,
 #        appends to (never overwrites) your AGENTS.md / CLAUDE.md, and merges hooks
 #        into existing settings/hooks JSON files without duplicating entries.
 set -euo pipefail
 
 KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PLUGIN_DIR="$KIT_DIR/plugins/python-craft"
+PLUGIN_DIR="$KIT_DIR/plugins/claude-code"
+COPILOT_DIR="$KIT_DIR/plugins/github-copilot"
 HOOK_SCRIPTS_DIR="$PLUGIN_DIR/hooks/scripts"
 MARKER="<!-- python-craft-kit -->"
 
@@ -20,19 +21,20 @@ TARGET="$1"; shift
 [[ -d "$TARGET" ]] || { echo "error: '$TARGET' is not a directory" >&2; exit 1; }
 TARGET="$(cd "$TARGET" && pwd)"
 
-WANT_CLAUDE=false WANT_CODEX=false WANT_CURSOR=false WANT_HOOKS=true
+WANT_CLAUDE=false WANT_CODEX=false WANT_CURSOR=false WANT_COPILOT=false WANT_HOOKS=true
 for arg in "$@"; do
   case "$arg" in
     --claude)   WANT_CLAUDE=true ;;
     --codex)    WANT_CODEX=true ;;
     --cursor)   WANT_CURSOR=true ;;
-    --all)      WANT_CLAUDE=true WANT_CODEX=true WANT_CURSOR=true ;;
+    --copilot)  WANT_COPILOT=true ;;
+    --all)      WANT_CLAUDE=true WANT_CODEX=true WANT_CURSOR=true WANT_COPILOT=true ;;
     --no-hooks) WANT_HOOKS=false ;;
     *) usage ;;
   esac
 done
-if ! $WANT_CLAUDE && ! $WANT_CODEX && ! $WANT_CURSOR; then
-  WANT_CLAUDE=true WANT_CODEX=true WANT_CURSOR=true
+if ! $WANT_CLAUDE && ! $WANT_CODEX && ! $WANT_CURSOR && ! $WANT_COPILOT; then
+  WANT_CLAUDE=true WANT_CODEX=true WANT_CURSOR=true WANT_COPILOT=true
 fi
 
 rel() { echo "${1#"$TARGET"/}"; }
@@ -161,6 +163,35 @@ if $WANT_CURSOR; then
     merge_hooks_json "$KIT_DIR/cursor/hooks.json" "$TARGET/.cursor/hooks.json"
     log "hooks -> .cursor/hooks/ + .cursor/hooks.json"
   fi
+fi
+
+if $WANT_COPILOT; then
+  echo "GitHub Copilot:"
+  if $WANT_CLAUDE || $WANT_CODEX; then
+    log "skills: Copilot also reads .claude/skills and .agents/skills (no extra copy)"
+  else
+    install_skills "$TARGET/.github/skills"
+  fi
+  mkdir -p "$TARGET/.github/agents"
+  cp "$COPILOT_DIR"/agents/*.agent.md "$TARGET/.github/agents/"
+  log "agents -> .github/agents/ (*.agent.md with Copilot tool names)"
+  if $WANT_HOOKS; then
+    install_hook_scripts "$TARGET/.github/hooks/python-craft"
+    # Repository hooks run from the repository; point the commands at the copied scripts.
+    python3 - "$COPILOT_DIR/hooks/hooks.json" "$TARGET/.github/hooks/python-craft.json" <<'PY'
+import re, sys
+from pathlib import Path
+text = Path(sys.argv[1]).read_text()
+text = re.sub(r'\$\{PLUGIN_ROOT:-[^"]*?python-craft\}/hooks/scripts',
+              r'$(git rev-parse --show-toplevel)/.github/hooks/python-craft', text)
+Path(sys.argv[2]).write_text(text)
+PY
+    log "hooks -> .github/hooks/python-craft/ + .github/hooks/python-craft.json"
+    if $WANT_CLAUDE; then
+      log "note: Copilot CLI also reads .claude/settings.json, so it runs both hook sets"
+    fi
+  fi
+  log "AGENTS.md is read by Copilot automatically"
 fi
 
 echo "Done. Recommended next step: commit these files so the whole team gets them."

@@ -1,0 +1,19 @@
+---
+description: Module documentation - a page per package with the API, how it works, connections, examples and Mermaid diagrams per scenario, plus an architecture page
+globs: **/*.py, docs/**/*.md
+alwaysApply: false
+---
+
+# Module documentation (full guide: python-module-docs skill, docs-writer agent)
+
+- Every package with public code has `docs/modules/<package>.md`; the application has
+  `docs/architecture.md`. Create or refresh them with `module_docs.py outline` after code changes.
+- Generated blocks (between `pycraft:begin`/`pycraft:end`) hold the module list, API tables,
+  class diagram and dependency graph: never edit them by hand; improve docstrings instead.
+- Write by hand: Overview (purpose, callers, design idea), How it works (a flowchart), one
+  `sequenceDiagram` per scenario (happy path, invalid input, each dependency failing,
+  retry/fallback, limits), `stateDiagram-v2` for lifecycles, and runnable Examples.
+- Architecture page: Overview, Components (layers and the import rule), Scenarios end to end.
+- Mermaid: start with the diagram type, quote labels with punctuation (`A["run()"]`), close
+  every alt/loop/subgraph with `end`, no `;` in sequence text, no `call`/`click` node ids.
+- `module_docs.py check` (PDC codes) runs in the stop hook for the packages you changed.

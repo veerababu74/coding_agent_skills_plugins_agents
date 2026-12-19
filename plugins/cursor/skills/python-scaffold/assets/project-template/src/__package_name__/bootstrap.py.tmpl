@@ -1,0 +1,35 @@
+"""Composition root: the single place where concrete implementations are chosen."""
+
+from dataclasses import dataclass
+
+from {{package_name}}.config import Settings
+from {{package_name}}.domain.ports import Clock
+from {{package_name}}.infrastructure.clock import SystemClock
+from {{package_name}}.logging_config import configure_logging as _configure_logging
+
+# Third-party loggers that are too chatty at INFO for production.
+QUIET_LOGGERS = {"urllib3": "WARNING", "httpx": "WARNING"}
+
+
+@dataclass(frozen=True, slots=True)
+class Container:
+    """Fully wired application objects handed to the interfaces layer."""
+
+    settings: Settings
+    clock: Clock
+
+
+def configure_logging(settings: Settings) -> None:
+    """Configure process-wide logging once, at startup (JSON in production)."""
+    _configure_logging(
+        level=settings.log_level,
+        json_output=settings.log_json,
+        service=settings.service_name,
+        quiet_loggers=QUIET_LOGGERS,
+    )
+
+
+def build_container(settings: Settings | None = None) -> Container:
+    """Wire the application. Tests can pass their own settings or build fakes directly."""
+    resolved = settings or Settings.from_env()
+    return Container(settings=resolved, clock=SystemClock())

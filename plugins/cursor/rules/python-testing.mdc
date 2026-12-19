@@ -1,0 +1,26 @@
+---
+description: Python testing rules - pytest, fakes over mocks, structure and naming
+globs: tests/**/*.py, **/test_*.py, **/*_test.py, **/conftest.py
+alwaysApply: false
+---
+
+# Python tests
+
+- pytest only. One behaviour per test; Arrange / Act / Assert separated by blank lines.
+- Name: `test_<unit>_<behaviour>_<condition>`.
+- Unit tests (the majority) cover domain + application with **in-memory fakes** implementing
+  the same Protocols (e.g. `InMemoryOrderRepository`, `FixedClock`). No `patch()` of our own
+  modules - if you need it, inject the dependency instead.
+- Mocks only to assert an outbound side effect that can't be observed otherwise.
+- Integration tests (`@pytest.mark.integration`) exercise real adapters.
+- `pytest.mark.parametrize` for tables, `pytest.raises(SpecificError, match=...)` for failures.
+- Deterministic: no sleeps, no network in unit tests, no order dependence.
+- Every bug fix starts with a failing test.
+
+## Coverage of new code (python-testing skill)
+- Every new or changed module ships with tests in the same change.
+- Per class kind: value objects -> invariants and edges; services -> each outcome with fakes;
+  adapters -> a contract test shared with the fake; endpoints -> 2xx, 401, 404, 422 and the
+  problem+json body.
+- Contract test classes for Protocols with several implementations; `hypothesis` for invariants.
+- Bug fix = failing regression test first. Coverage floor 85% (`--cov-branch`).

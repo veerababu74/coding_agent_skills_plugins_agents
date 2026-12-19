@@ -1,0 +1,22 @@
+---
+description: Production logging rules - structured JSON logs, request IDs, levels, exception logging, secret redaction
+globs: **/*.py
+alwaysApply: false
+---
+
+# Logging rules
+
+- `logger = logging.getLogger(__name__)` per module. Never `print` in app code; never the root
+  logger (`logging.info(...)`).
+- Configure logging ONCE in the entry point (`configure_logging(...)` from `logging_config.py`);
+  libraries and modules never configure handlers.
+- Message = constant event name; data in `extra`:
+  `logger.info("order placed", extra={"order_id": order.id})`. No f-strings in log calls.
+- Levels: DEBUG diagnostics · INFO business/lifecycle events · WARNING handled anomalies ·
+  ERROR failed operations · CRITICAL service down. Client errors (4xx) are not ERROR.
+- In `except`: `logger.exception("...")` once, where the error is handled; re-raise with
+  `raise ... from exc` without logging again.
+- Bind `request_id` / `user_id` / `job_id` with `log_context(...)` in middleware or job wrappers;
+  echo and forward `X-Request-ID`.
+- Never log passwords, tokens, keys, cookies, card numbers or personal data beyond ids.
+- JSON output in production, readable console locally; quiet noisy third-party loggers.

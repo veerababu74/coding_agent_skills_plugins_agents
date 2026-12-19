@@ -1,0 +1,34 @@
+# {{project_name}}
+
+{{description}}
+
+## Quick start
+
+```bash
+make install   # uv sync + pre-commit hooks
+make check     # lint (incl. security rules), types, architecture, design, security, tests: same as CI
+make audit     # outdated or vulnerable dependencies (live PyPI + pip-audit)
+```
+
+## Architecture
+
+```
+src/{{package_name}}/
+├── domain/          # business rules: pure Python, no I/O, no frameworks
+├── application/     # use cases orchestrating domain objects through ports
+├── infrastructure/  # adapters implementing domain ports (DB, HTTP, files)
+├── interfaces/      # entry points: CLI, API, workers
+├── config.py        # typed settings loaded from the environment
+└── bootstrap.py     # composition root: the only place concretes are wired
+```
+
+Dependencies point inward (`interfaces -> application -> domain`,
+`infrastructure` implements `domain.ports`). `make layers` enforces this.
+
+### Adding a feature
+1. Model the rules in `domain/` (entities, value objects, errors).
+2. Declare what the domain needs from the outside world as `Protocol`s in `domain/ports.py`.
+3. Write the use case in `application/`, taking ports via `__init__`.
+4. Implement the ports in `infrastructure/`.
+5. Wire them in `bootstrap.py`; expose via `interfaces/`.
+6. Unit-test with in-memory fakes; integration-test the adapters.

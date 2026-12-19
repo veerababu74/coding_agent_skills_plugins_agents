@@ -1,0 +1,19 @@
+---
+description: Docstring and comment rules - Google-style docstrings, why-comments, TODO format, API documentation
+globs: **/*.py
+alwaysApply: false
+---
+
+# Docstrings and comments
+
+- Google-style docstrings on every public module, class, function, method and endpoint.
+  Summary line: imperative, one line, states the PURPOSE. Then `Args:`, `Returns:`, `Raises:`
+  (meaning and constraints, not types). Document every exception callers should handle.
+- Comments explain WHY: business rules, decisions and rejected alternatives, workarounds (with
+  issue link), performance or security subtleties, units.
+- Never: comments restating code, commented-out code, changelogs or author names in code,
+  vague notes (`# hack`, `# fix later`).
+- `TODO(TICKET-123): ...` / `FIXME(TICKET-123): ...` always with a ticket; `# noqa: X` and
+  `# type: ignore[code]` always with a reason.
+- Update docstrings in the same change as the code they describe.
+- Endpoints: `summary`, `description`, error responses, `Field(description=..., examples=[...])`.

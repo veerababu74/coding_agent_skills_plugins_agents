@@ -1,0 +1,17 @@
+"""Error hierarchy: every intentional error derives from ``AppError``."""
+
+
+class AppError(Exception):
+    """Root of all errors this application raises on purpose."""
+
+
+class DomainError(AppError):
+    """A business rule was violated."""
+
+
+class NotFoundError(DomainError):
+    """A requested entity does not exist."""
+
+
+class InfrastructureError(AppError):
+    """An external system (DB, network, filesystem) failed."""

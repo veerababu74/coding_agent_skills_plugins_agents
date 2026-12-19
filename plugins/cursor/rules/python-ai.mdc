@@ -1,0 +1,22 @@
+---
+description: LLM, RAG and agent code - ports, timeouts, fallbacks, stop_reason, structured outputs, prompt injection, budgets, tracing, evals
+globs: **/*.py
+alwaysApply: false
+---
+
+# Python AI / LLM code (full guides: python-llm-apps, python-rag, python-ai-agents, python-ai-observability, python-ai-evals skills)
+
+- Simplest tier first: single call -> workflow -> agent (only when steps can't be known in advance).
+- Business code calls a `ChatModel` Protocol; the SDK lives in one adapter in `infrastructure/`.
+- Model ids, timeouts, effort and prices come from config (PCA102); one client per process.
+- Always an explicit `timeout`; let the SDK retry (`max_retries`); no hand-written retry loops (PCA101, PCA107).
+- Check `stop_reason` (refusal, max_tokens, tool_use) before reading content; read blocks by `.type`, never `content[0].text` (PCA105).
+- Structured outputs (`client.messages.parse(output_format=Model)`) instead of `json.loads(text)` (PCA104).
+- Constant system prompt; user input and retrieved documents escaped inside tags in user messages (PCA106).
+- Map errors: transient -> `LLMUnavailableError` (fallback), permanent -> `LLMRequestError` (raise).
+- Failure layers: SDK retries -> circuit breaker -> fallback chain -> visible degradation; Claude server-side refusal fallback (`fallbacks="default"`).
+- Agents: `for step in range(MAX_STEPS)` + token/time budgets (PCA103); tool errors become `is_error` results; side-effect tools need approval and idempotency keys; cap tool output.
+- RAG: hybrid search (BM25 + vectors, RRF), relevance floor, tenant filter in the query, "I don't know" without calling the model, validated citations.
+- Trace `rag.*`/`agent.*`/`chat <model>` spans; metrics for latency, tokens, cost, refusals, fallbacks; metadata-only content by default.
+- Prompts are versioned; change them only with a passing eval run (golden JSONL set, deterministic graders first).
+- Frameworks (LangGraph, LlamaIndex, Pydantic AI, DSPy) only for work they remove, behind the port; check current docs and versions.

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "bash": "python3 \"${PLUGIN_ROOT:-${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/python-craft-kit/python-craft}/hooks/scripts/session_context.py\" --dialect copilot",
+        "timeoutSec": 15
+      }
+    ],
+    "PreToolUse": [
+      {
+        "type": "command",
+        "matcher": "Edit|Write|edit|create|str_replace_editor|apply_patch",
+        "bash": "python3 \"${PLUGIN_ROOT:-${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/python-craft-kit/python-craft}/hooks/scripts/protect_files.py\" --dialect copilot",
+        "timeoutSec": 15
+      },
+      {
+        "type": "command",
+        "matcher": "Bash|bash",
+        "bash": "python3 \"${PLUGIN_ROOT:-${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/python-craft-kit/python-craft}/hooks/scripts/guard_bash.py\" --dialect copilot",
+        "timeoutSec": 10
+      }
+    ],
+    "PostToolUse": [
+      {
+        "type": "command",
+        "matcher": "Edit|Write|edit|create|str_replace_editor|apply_patch",
+        "bash": "python3 \"${PLUGIN_ROOT:-${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/python-craft-kit/python-craft}/hooks/scripts/python_quality_gate.py\" --dialect copilot",
+        "timeoutSec": 60
+      },
+      {
+        "type": "command",
+        "matcher": "Edit|Write|edit|create|str_replace_editor|apply_patch",
+        "bash": "python3 \"${PLUGIN_ROOT:-${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/python-craft-kit/python-craft}/hooks/scripts/design_gate.py\" --dialect copilot",
+        "timeoutSec": 30
+      },
+      {
+        "type": "command",
+        "matcher": "Edit|Write|edit|create|str_replace_editor|apply_patch",
+        "bash": "python3 \"${PLUGIN_ROOT:-${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/python-craft-kit/python-craft}/hooks/scripts/security_gate.py\" --dialect copilot",
+        "timeoutSec": 30
+      },
+      {
+        "type": "command",
+        "matcher": "Edit|Write|edit|create|str_replace_editor|apply_patch",
+        "bash": "python3 \"${PLUGIN_ROOT:-${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/python-craft-kit/python-craft}/hooks/scripts/ai_gate.py\" --dialect copilot",
+        "timeoutSec": 30
+      },
+      {
+        "type": "command",
+        "matcher": "Edit|Write|edit|create|str_replace_editor|apply_patch",
+        "bash": "python3 \"${PLUGIN_ROOT:-${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/python-craft-kit/python-craft}/hooks/scripts/framework_gate.py\" --dialect copilot",
+        "timeoutSec": 30
+      },
+      {
+        "type": "command",
+        "matcher": "Edit|Write|edit|create|str_replace_editor|apply_patch",
+        "bash": "python3 \"${PLUGIN_ROOT:-${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/python-craft-kit/python-craft}/hooks/scripts/dependency_gate.py\" --dialect copilot",
+        "timeoutSec": 60
+      },
+      {
+        "type": "command",
+        "matcher": "Edit|Write|edit|create|str_replace_editor|apply_patch",
+        "bash": "python3 \"${PLUGIN_ROOT:-${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/python-craft-kit/python-craft}/hooks/scripts/secret_scan.py\" --dialect copilot",
+        "timeoutSec": 15
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "bash": "python3 \"${PLUGIN_ROOT:-${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/python-craft-kit/python-craft}/hooks/scripts/stop_quality_gate.py\" --dialect copilot",
+        "timeoutSec": 900
+      }
+    ]
+  }
+}

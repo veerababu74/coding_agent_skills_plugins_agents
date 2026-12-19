@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/python_quality_gate.py\" --dialect cursor",
+        "timeout": 60
+      },
+      {
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/design_gate.py\" --dialect cursor",
+        "timeout": 30
+      },
+      {
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/security_gate.py\" --dialect cursor",
+        "timeout": 30
+      },
+      {
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/ai_gate.py\" --dialect cursor",
+        "timeout": 30
+      },
+      {
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/framework_gate.py\" --dialect cursor",
+        "timeout": 30
+      },
+      {
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/dependency_gate.py\" --dialect cursor",
+        "timeout": 60
+      },
+      {
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/secret_scan.py\" --dialect cursor",
+        "timeout": 15
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/guard_bash.py\" --dialect cursor",
+        "timeout": 10
+      }
+    ],
+    "stop": [
+      {
+        "command": "python3 \"${CURSOR_PLUGIN_ROOT}/hooks/scripts/stop_quality_gate.py\" --dialect cursor",
+        "timeout": 900
+      }
+    ]
+  }
+}

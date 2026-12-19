@@ -1,0 +1,40 @@
+{
+  "name": "python-craft",
+  "description": "Production-grade Python for GitHub Copilot: SOLID, design patterns, REST APIs, SQLAlchemy, Pydantic, LangChain/LangGraph, Google ADK, testing, security and AI features. 22 skills, 13 agents and 11 hooks that check every edit.",
+  "version": "1.6.0",
+  "author": {
+    "name": "python-craft-kit maintainers"
+  },
+  "homepage": "https://github.com/veerababu74/coding_agent_skills_plugins_agents",
+  "repository": "https://github.com/veerababu74/coding_agent_skills_plugins_agents",
+  "keywords": [
+    "python",
+    "solid",
+    "design-patterns",
+    "clean-architecture",
+    "code-review",
+    "fastapi",
+    "flask",
+    "django",
+    "rest-api",
+    "logging",
+    "hooks",
+    "llm",
+    "rag",
+    "ai-agents",
+    "observability",
+    "evals",
+    "prompt-engineering",
+    "documentation",
+    "mermaid",
+    "sqlalchemy",
+    "pydantic",
+    "langchain",
+    "langgraph",
+    "google-adk"
+  ],
+  "category": "development",
+  "agents": "agents/",
+  "skills": "skills/",
+  "hooks": "hooks/hooks.json"
+}

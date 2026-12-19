@@ -1,7 +1,7 @@
 # Python Craft Kit
 
-**Skills, sub-agents, hooks and rules that make Claude Code, Codex and Cursor
-write production-grade Python:** SOLID, the right design patterns (and only
+**Skills, sub-agents, hooks and rules that make Claude Code, Cursor, GitHub
+Copilot and Codex write production-grade Python:** SOLID, the right design patterns (and only
 the right ones), clean layered architecture, REST APIs done properly in
 FastAPI, Flask and Django, structured logging, useful docstrings and
 comments, strict typing, real tests, secure code and **current library
@@ -9,6 +9,105 @@ versions checked live against PyPI**. It also covers **AI features**: LLM
 calls, RAG and agents with fallbacks, tracing, monitoring and evals. And when
 code isn't written properly, `/python-fix` repairs it in priority order. The
 result is code any developer can understand, maintain and scale.
+
+## Install from a marketplace (quick start)
+
+A **marketplace** is a catalog of plugins that an AI tool can browse and
+install from. This repository is a marketplace, `python-craft-kit`, with one
+plugin, `python-craft`. Each tool gets its **own** plugin, built for that
+tool's formats:
+
+| Tool | Marketplace file | Plugin folder | What you get |
+|---|---|---|---|
+| Claude Code | `.claude-plugin/marketplace.json` | `plugins/claude-code/` | 22 skills, 13 agents, 11 hooks |
+| Cursor | `.cursor-plugin/marketplace.json` | `plugins/cursor/` | 22 skills, 13 agents, 15 rules, 9 hooks |
+| GitHub Copilot | `.github/plugin/marketplace.json` | `plugins/github-copilot/` | 22 skills, 13 agents, 11 hooks |
+
+Each tool reads only its own marketplace file, so it can't pick up a plugin
+built for another tool. Every plugin installs under the same id:
+`python-craft@python-craft-kit` (plugin name, then marketplace name).
+
+All three need `python3` 3.11 or newer for the hooks. The quality gates use
+your project's own `ruff`, `mypy` and `pytest`.
+
+### Claude Code
+
+Inside Claude Code:
+
+```text
+/plugin marketplace add veerababu74/coding_agent_skills_plugins_agents
+/plugin install python-craft@python-craft-kit
+```
+
+Or from a terminal:
+
+```bash
+claude plugin marketplace add veerababu74/coding_agent_skills_plugins_agents
+claude plugin install python-craft@python-craft-kit
+```
+
+Check it: `/plugin` lists it, `/agents` shows the 13 agents, `/hooks` shows
+the hooks. Plugin skills are namespaced, e.g. `/python-craft:python-fix`.
+Update later with `/plugin marketplace update python-craft-kit`.
+
+### GitHub Copilot
+
+**Copilot CLI:**
+
+```bash
+copilot plugin marketplace add veerababu74/coding_agent_skills_plugins_agents
+copilot plugin install python-craft@python-craft-kit
+```
+
+Check it with `copilot plugin list`, then in a session run `/skills list`
+and `/agent`. Update with `copilot plugin update python-craft`.
+
+**VS Code:**
+
+1. Open the Command Palette and run **Chat: Manage Plugin Marketplaces**.
+2. Select **Add Marketplace...** and enter `veerababu74/coding_agent_skills_plugins_agents`.
+3. Open **Customize** in the Chat panel, search for `python-craft`, then
+   select **Install**.
+
+VS Code supports Copilot hooks only in part, so some checks may not run
+there. The Copilot cloud agent doesn't install plugins: use
+`install.sh --copilot` (below) to commit the skills, agents and hooks into
+the repository's `.github/` folder instead.
+
+### Cursor
+
+Cursor lists plugins from GitHub repositories in its marketplace after
+Cursor reviews them. Until this plugin is listed, use one of these:
+
+- **Team marketplace** (Cursor Teams and Enterprise): an admin adds
+  `https://github.com/veerababu74/coding_agent_skills_plugins_agents` as a team marketplace. Team members then install
+  `python-craft` from the marketplace panel in Cursor.
+- **Local plugin** (anyone, today):
+
+  ```bash
+  git clone https://github.com/veerababu74/coding_agent_skills_plugins_agents.git ~/python-craft-kit
+  mkdir -p ~/.cursor/plugins/local
+  cp -R ~/python-craft-kit/plugins/cursor ~/.cursor/plugins/local/python-craft
+  ```
+
+  Then reload Cursor (*Developer: Reload Window*). Check *Cursor Settings* →
+  **Rules**, **Skills** and **Hooks**.
+- **Per project:** `install.sh --cursor` (below).
+
+The exact Cursor menu names change between versions; see
+[Cursor's plugin docs](https://cursor.com/docs/plugins) if a step looks
+different.
+
+### Plugin or installer?
+
+| | Marketplace plugin | `install.sh` |
+|---|---|---|
+| Installs into | your user settings: every project on your machine | one project's folder |
+| Best for | yourself, across all your projects | a team: commit the files, everyone gets the same setup |
+| Updates | one command in the tool | re-run `install.sh` |
+
+New to all this? [GUIDE.md](GUIDE.md) explains what marketplaces, plugins,
+skills, agents and hooks are, and how to build your own.
 
 ## The core idea: every class and function is checked, not just described
 
@@ -222,39 +321,47 @@ offline tests that drive the real framework code with fake models.
 
 ## New to skills, agents and hooks?
 
-Read [GUIDE.md](GUIDE.md): what instructions, skills, agents, hooks and
-plugins are and how they work, how to use this kit in Claude Code, Cursor and
-GitHub Copilot, and how to build your own, step by step.
+Read [GUIDE.md](GUIDE.md): what instructions, skills, agents, hooks, plugins
+and marketplaces are and how they work, how to use this kit in Claude Code,
+Cursor and GitHub Copilot, and how to build your own, step by step.
 
 ## Tool support
 
-| | Claude Code | Codex | Cursor |
-|---|---|---|---|
-| Always-on rules | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` | `AGENTS.md` + 15 `.cursor/rules/*.mdc` |
-| 22 skills (`SKILL.md`) | `.claude/skills/` | `.agents/skills/` | reads either of those |
-| 13 sub-agents | `.claude/agents/` | n/a | reads `.claude/agents/` (or `.cursor/agents/`) |
-| 11 hooks | `.claude/settings.json` | `.codex/hooks.json` | `.cursor/hooks.json` (9 of 11) |
-| Distribution | plugin marketplace **or** `install.sh` | `install.sh` | `install.sh` |
+| | Claude Code | Cursor | GitHub Copilot | Codex |
+|---|---|---|---|---|
+| Always-on rules | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` + 15 `.cursor/rules/*.mdc` | `AGENTS.md` | `AGENTS.md` |
+| 22 skills (`SKILL.md`) | `.claude/skills/` | `.cursor/skills/` | `.github/skills/` (also reads `.claude/skills/`) | `.agents/skills/` |
+| 13 sub-agents | `.claude/agents/` | `.cursor/agents/` | `.github/agents/*.agent.md` | n/a |
+| Hooks | 11, `.claude/settings.json` | 9 of 11, `.cursor/hooks.json` | 11, `.github/hooks/*.json` | 11, `.codex/hooks.json` |
+| Marketplace plugin | `plugins/claude-code` | `plugins/cursor` | `plugins/github-copilot` | n/a |
+| Per-project install | `install.sh --claude` | `install.sh --cursor` | `install.sh --copilot` | `install.sh --codex` |
 
 ## What's inside
 
 ```
 python-craft-kit/
-├── .claude-plugin/marketplace.json     # makes this repo a Claude Code plugin marketplace
-├── plugins/python-craft/               # the plugin: single source of skills, agents and hooks
-│   ├── skills/                         # 22 skills (below)
-│   ├── agents/                         # 13 sub-agents (below)
-│   └── hooks/
-│       ├── hooks.json                  # Claude Code wiring
-│       ├── scripts/                    # 11 hooks; design/security/dependency/AI/framework/docs checkers; quality_report.py
-│       └── tests/                      # 267 tests, hooks run as real subprocesses in every tool's format
+├── .claude-plugin/marketplace.json     # Claude Code marketplace  -> plugins/claude-code
+├── .cursor-plugin/marketplace.json     # Cursor marketplace       -> plugins/cursor
+├── .github/plugin/marketplace.json     # GitHub Copilot marketplace -> plugins/github-copilot
+├── plugins/
+│   ├── claude-code/                    # THE SOURCE: edit skills, agents and hooks here
+│   │   ├── .claude-plugin/plugin.json
+│   │   ├── skills/                     # 22 skills (below)
+│   │   ├── agents/                     # 13 sub-agents (below)
+│   │   └── hooks/
+│   │       ├── hooks.json              # Claude Code wiring
+│   │       ├── scripts/                # 11 hooks; design/security/dependency/AI/framework/docs checkers
+│   │       └── tests/                  # 290 tests, hooks run as real subprocesses in every tool's format
+│   ├── cursor/                         # generated: .cursor-plugin/plugin.json, skills, agents, rules, hooks
+│   └── github-copilot/                 # generated: plugin.json, skills, *.agent.md, hooks
+├── scripts/build_plugins.py            # builds plugins/cursor and plugins/github-copilot (`make plugins`)
 ├── instructions/AGENTS.md, CLAUDE.md   # the standard in one page
 ├── codex/hooks.json                    # Codex hook wiring
-├── cursor/rules/*.mdc, cursor/hooks.json
+├── cursor/rules/*.mdc, cursor/hooks.json  # Cursor rules and hook wiring (source for plugins/cursor)
 ├── examples/order-pricing/             # reference: CLI + FastAPI + SQLAlchemy/Alembic over a clean domain, 95 tests
 ├── examples/support-assistant/         # reference: RAG + agent with fallbacks, tracing, evals, 129 tests
 ├── examples/agent-frameworks/          # reference: one use case on LangChain, LangGraph and Google ADK, 60 tests
-├── install.sh                          # one-command install into any project
+├── install.sh                          # per-project install for Claude Code, Cursor, Copilot, Codex
 └── pyproject.toml, Makefile, .github/  # the kit's own CI: ruff, mypy --strict, pytest
 ```
 
@@ -302,19 +409,19 @@ python-craft-kit/
 | `security-auditor` | OWASP API Top 10, secrets, injection, crypto, settings, dependencies; runs the security and dependency checkers | no |
 
 ### Hooks: automatic guard rails
-| Hook | When | Does | Claude | Codex | Cursor |
-|---|---|---|:-:|:-:|:-:|
-| `session_context` | session start | Detects FastAPI/Flask/Django/SQLAlchemy/Celery, AI libraries (anthropic, openai, LangChain/LangGraph, LlamaIndex, vector stores...) and tooling; tells the agent which skill or reference to use | ✓ | ✓ | – |
-| `protect_files` | before edits | Blocks `.env`, keys, credentials, lock files, `.git/`, **committed migrations** | ✓ | ✓ | – |
-| `guard_bash` | before shell | Blocks `rm -rf /`, force-push, `reset --hard`, `--no-verify`, `curl \| sh`, `DROP TABLE`, ... | ✓ | ✓ | ✓ |
-| `design_gate` | after edits | Runs the SOLID/design checker on the edited file; the agent fixes findings immediately | ✓ | ✓ | ✓ |
-| `python_quality_gate` | after edits | `ruff check --fix` + `ruff format`; reports leftovers, always including ruff's security (`S`) rules | ✓ | ✓ | ✓ |
-| `security_gate` | after edits | Runs the security checker (PCS101-112) on the edited file | ✓ | ✓ | ✓ |
-| `ai_gate` | after edits | Runs the AI/LLM checker (PCA101-107) on the edited file | ✓ | ✓ | ✓ |
-| `framework_gate` | after edits | Runs the framework checker (SQLAlchemy, Pydantic, LangChain/LangGraph, ADK: PCF101-403) on the edited file | ✓ | ✓ | ✓ |
-| `dependency_gate` | after edits to dependency files | Live PyPI check: no lower bound, floor behind latest, known vulnerabilities (silent offline) | ✓ | ✓ | ✓ |
-| `secret_scan` | after edits | Finds AWS/GitHub/Stripe/... keys, private keys, passwords, credentialed URLs (never echoes them) | ✓ | ✓ | ✓ |
-| `stop_quality_gate` | agent finishes | ruff, mypy, pytest (+coverage floor), design, security, AI and framework checks on changed files, **tests required for changed modules**, **module docs for changed packages**, dependency check + pip-audit when dependencies changed; the agent keeps working until green | ✓ | ✓ | ✓ |
+| Hook | When | Does | Claude | Codex | Cursor | Copilot |
+|---|---|---|:-:|:-:|:-:|:-:|
+| `session_context` | session start | Detects FastAPI/Flask/Django/SQLAlchemy/Celery, AI libraries (anthropic, openai, LangChain/LangGraph, LlamaIndex, vector stores...) and tooling; tells the agent which skill or reference to use | ✓ | ✓ | – | ✓ |
+| `protect_files` | before edits | Blocks `.env`, keys, credentials, lock files, `.git/`, **committed migrations** | ✓ | ✓ | – | ✓ |
+| `guard_bash` | before shell | Blocks `rm -rf /`, force-push, `reset --hard`, `--no-verify`, `curl \| sh`, `DROP TABLE`, ... | ✓ | ✓ | ✓ | ✓ |
+| `design_gate` | after edits | Runs the SOLID/design checker on the edited file; the agent fixes findings immediately | ✓ | ✓ | ✓ | ✓ |
+| `python_quality_gate` | after edits | `ruff check --fix` + `ruff format`; reports leftovers, always including ruff's security (`S`) rules | ✓ | ✓ | ✓ | ✓ |
+| `security_gate` | after edits | Runs the security checker (PCS101-112) on the edited file | ✓ | ✓ | ✓ | ✓ |
+| `ai_gate` | after edits | Runs the AI/LLM checker (PCA101-107) on the edited file | ✓ | ✓ | ✓ | ✓ |
+| `framework_gate` | after edits | Runs the framework checker (SQLAlchemy, Pydantic, LangChain/LangGraph, ADK: PCF101-403) on the edited file | ✓ | ✓ | ✓ | ✓ |
+| `dependency_gate` | after edits to dependency files | Live PyPI check: no lower bound, floor behind latest, known vulnerabilities (silent offline) | ✓ | ✓ | ✓ | ✓ |
+| `secret_scan` | after edits | Finds AWS/GitHub/Stripe/... keys, private keys, passwords, credentialed URLs (never echoes them) | ✓ | ✓ | ✓ | ✓ |
+| `stop_quality_gate` | agent finishes | ruff, mypy, pytest (+coverage floor), design, security, AI and framework checks on changed files, **tests required for changed modules**, **module docs for changed packages**, dependency check + pip-audit when dependencies changed; the agent keeps working until green | ✓ | ✓ | ✓ | ✓ |
 
 Escape hatches: `PYCRAFT_ALLOW_PROTECTED=1`, `PYCRAFT_ALLOW_DANGEROUS=1`,
 `PYCRAFT_STOP_CHECKS=ruff,mypy,pytest,design,security,ai,frameworks,tests,docs,deps` (any subset, or `off`),
@@ -322,21 +429,32 @@ Escape hatches: `PYCRAFT_ALLOW_PROTECTED=1`, `PYCRAFT_ALLOW_DANGEROUS=1`,
 `# deps: ignore[PCVxxx] <reason>` on a line. `PYCRAFT_PYPI_URL` points the
 dependency check at a mirror; `PYCRAFT_CACHE_DIR` moves its 24-hour cache.
 
-> **Verified vs. best effort.** Claude Code's hook and plugin formats are
-> validated (`claude plugin validate`) and the scripts are tested in every
-> format. The Codex and Cursor hook files follow their published formats at
-> the time of writing. Codex asks you to review new hooks (`/hooks`), and
-> Cursor's hook output schema is still evolving, so check both tools' docs if
-> a hook doesn't fire. Skill locations: Codex reads `.agents/skills`, Cursor
-> reads `.cursor/skills`, `.agents/skills` and `.claude/skills`.
+> **Verified vs. best effort.**
+> - **Claude Code:** the marketplace passes `claude plugin validate`, and
+>   installing from it loads all 22 skills, 13 agents and the hooks.
+> - **GitHub Copilot:** the real Copilot CLI adds the marketplace and installs
+>   the plugin. The hook commands are tested the way Copilot runs them (JSON
+>   in, `permissionDecision` / `additionalContext` / `decision` out). They
+>   haven't been run inside a live Copilot session. They're `bash` commands,
+>   so on Windows use WSL.
+> - **Cursor:** the plugin follows the layout of Cursor's official plugin
+>   template, and the hook commands are tested with `CURSOR_PLUGIN_ROOT`. Not
+>   yet tested inside Cursor itself.
+> - **Codex:** asks you to review new hooks (`/hooks`).
+>
+> Check each tool's docs if a hook doesn't fire; these formats change often.
 
 ## Install
 
-### Option A: into one project (all three tools, recommended for teams)
+### Option A: from a marketplace (each developer, all their projects)
+
+See [Install from a marketplace](#install-from-a-marketplace-quick-start) above.
+
+### Option B: into one project (recommended for teams)
 ```bash
-git clone <this-repo> ~/python-craft-kit
+git clone https://github.com/veerababu74/coding_agent_skills_plugins_agents.git ~/python-craft-kit
 ~/python-craft-kit/install.sh /path/to/project              # all tools
-~/python-craft-kit/install.sh /path/to/project --claude     # or --codex / --cursor
+~/python-craft-kit/install.sh /path/to/project --claude     # or --cursor / --copilot / --codex
 ~/python-craft-kit/install.sh /path/to/project --no-hooks   # skills, agents and rules only
 ```
 Commit the generated files so every teammate and tool gets the same setup.
@@ -345,19 +463,15 @@ never overwritten, and hooks are merged into existing settings without
 duplicates. Hooks need `python3` (3.11+); the quality gates use the
 project's own ruff, mypy and pytest (via `uv run` when there's a `uv.lock`).
 
-### Option B: Claude Code plugin (all your projects)
-```
-/plugin marketplace add <github-user>/python-craft-kit
-/plugin install python-craft@python-craft-kit
-```
-Skills, agents and all eleven hooks come with the plugin. Skills are namespaced,
-e.g. `/python-craft:python-rest-api`.
+`--copilot` writes `.github/skills/`, `.github/agents/*.agent.md` and
+`.github/hooks/python-craft.json`, which Copilot CLI and the Copilot cloud
+agent read from the repository.
 
-### Option C: user-level for Codex and Cursor
+### Option C: user-level for Codex and Cursor, without a plugin
 ```bash
-mkdir -p ~/.codex/skills && cp -R plugins/python-craft/skills/* ~/.codex/skills/
+mkdir -p ~/.codex/skills && cp -R plugins/claude-code/skills/* ~/.codex/skills/
 cp instructions/AGENTS.md ~/.codex/AGENTS.md
-mkdir -p ~/.cursor/agents && cp plugins/python-craft/agents/*.md ~/.cursor/agents/
+mkdir -p ~/.cursor/agents && cp plugins/claude-code/agents/*.md ~/.cursor/agents/
 ```
 For Cursor's always-on rules, paste `instructions/AGENTS.md` into *Cursor
 Settings → Rules → User Rules*.
@@ -418,19 +532,26 @@ uv run support-assistant eval
 ## Develop the kit
 
 ```bash
-uv sync && make check     # hooks: ruff + mypy --strict + 234 tests; both examples: full gate
-make sync-tools           # after editing a checker: refresh the copies in the examples and template
+uv sync && make check     # kit: ruff + mypy --strict + 290 tests + plugin drift check; all examples: full gate
+make plugins              # after editing skills, agents or hooks: rebuild the Cursor and Copilot plugins
+make sync-tools           # after editing a checker: refresh the examples, the template and the plugins
 ```
 
 ## Customise
 
 - **Team rules:** edit `instructions/AGENTS.md` (one page, the single source
-  for all three tools), then re-run `install.sh`.
+  for every tool), then re-run `install.sh`.
 - **Hook rules:** each hook keeps its rules in one table at the top of its
   script (`RULES`, `SECRET_PATTERNS`, `DETECTORS`, ...). Add a case, add a
   test in `hooks/tests/`, and run `make hooks`.
-- **New skill or agent:** add a folder with a `SKILL.md` under `skills/`, or a
-  `.md` under `agents/`; `install.sh` picks them up automatically.
+- **New skill or agent:** add a folder with a `SKILL.md` under
+  `plugins/claude-code/skills/`, or a `.md` under `plugins/claude-code/agents/`,
+  then run `make plugins` so the Cursor and Copilot plugins get it too.
+  `install.sh` picks them up automatically.
+- **Publishing a new version:** raise `version` in
+  `plugins/claude-code/.claude-plugin/plugin.json`, run `make plugins` (every
+  manifest and marketplace file takes the version from there), commit and push.
+  Users then update from their tool.
 - **Thresholds:** function length, parameter count and complexity live in
   `AGENTS.md`, the skills and the template's `[tool.ruff]`. Keep them in
   sync.

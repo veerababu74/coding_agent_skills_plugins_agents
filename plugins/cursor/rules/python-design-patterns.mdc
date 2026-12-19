@@ -1,0 +1,23 @@
+---
+description: Use when choosing or applying a design pattern in Python (Strategy, Factory, Repository, Unit of Work, Adapter, Decorator, Observer, Builder, Facade, Command) or removing conditionals/duplication
+globs:
+alwaysApply: false
+---
+
+# Design patterns - name the problem first
+
+| Problem | Pattern | Pythonic form |
+|---|---|---|
+| Interchangeable algorithms/policies | Strategy | `Protocol` + small frozen dataclasses (or `Callable` for one method) |
+| Choose implementation from config | Factory / Registry | `dict[str, Callable[..., Port]]`, unknown key -> custom error |
+| Keep persistence out of logic | Repository | `Protocol` in domain; SQL + in-memory implementations |
+| Atomic multi-write | Unit of Work | context manager with `commit()`, rollback on exit |
+| Vendor API wrong shape | Adapter | class implementing our Protocol, wraps the SDK |
+| Retry/cache/log without touching class | Decorator | wrapper implementing same Protocol, or `functools.wraps` + `ParamSpec` |
+| One event, many reactions | Observer / domain events | frozen event dataclasses + bus; outbox if must be durable |
+| Many optional parts, multi-step build | Builder | fluent methods returning `Self`, validating `build()` |
+| Simple face over subsystem | Facade | thin delegating service |
+| Queueable/loggable requests | Command | frozen dataclass + handler |
+
+Avoid: Singleton (inject a shared instance), Service Locator, ABCs where a Protocol works,
+inheritance deeper than 2 levels, any pattern for a single never-changing variant (YAGNI).
