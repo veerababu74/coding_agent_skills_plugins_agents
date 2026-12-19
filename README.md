@@ -220,6 +220,12 @@ implements one ticket-triage use case on LangChain, LangGraph and Google ADK
 behind a single port, with fallbacks, human review, durable sessions and
 offline tests that drive the real framework code with fake models.
 
+## New to skills, agents and hooks?
+
+Read [GUIDE.md](GUIDE.md): what instructions, skills, agents, hooks and
+plugins are and how they work, how to use this kit in Claude Code, Cursor and
+GitHub Copilot, and how to build your own, step by step.
+
 ## Tool support
 
 | | Claude Code | Codex | Cursor |
