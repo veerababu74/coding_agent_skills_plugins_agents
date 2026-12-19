@@ -72,6 +72,7 @@ class DesignConfig:
     exclude_dirs: tuple[str, ...] = (
         ".venv", "venv", ".git", "node_modules", "build", "dist", "__pycache__",
         "migrations", "tests", "test", ".tox", ".mypy_cache", ".ruff_cache",
+        ".claude", ".codex", ".cursor", ".agents",
     )  # fmt: skip
     disable: tuple[str, ...] = ()
 

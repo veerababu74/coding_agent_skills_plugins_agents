@@ -36,6 +36,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Protocol
 
+import ai_check
 import design_check
 import security_check
 from _hooklib import run, tool_command
@@ -302,12 +303,23 @@ class UntestedProbe:
         return section
 
 
+class AIProbe:
+    """LLM-code findings (timeouts, model ids, unbounded loops, stop_reason...)."""
+
+    def run(self, project: Project) -> Section:
+        """ai_check over the source roots."""
+        section = Section(5, "ai", "python-llm-apps skill, ai-architect agent")
+        config = ai_check.load_ai_config(project.root)
+        section.items = [f.as_text() for f in ai_check.check_paths(project.source_roots, config)]
+        return section
+
+
 class DesignProbe:
     """SOLID / design-pattern findings."""
 
     def run(self, project: Project) -> Section:
         """design_check over the source roots."""
-        section = Section(5, "design", "python-refactor skill, python-architect agent")
+        section = Section(6, "design", "python-refactor skill, python-architect agent")
         config = design_check.load_config(project.root)
         findings = design_check.check_paths(project.source_roots, config)
         section.items = [f.as_text() for f in findings]
@@ -319,7 +331,7 @@ class TypesProbe:
 
     def run(self, project: Project) -> Section:
         """Mypy using the project's own configuration."""
-        section = Section(6, "types", "python-production-code skill")
+        section = Section(7, "types", "python-production-code skill")
         section = tool_section(project, section, "mypy", [])
         section.items = [line for line in section.items if ": error:" in line]
         return section
@@ -330,7 +342,7 @@ class StyleProbe:
 
     def run(self, project: Project) -> Section:
         """``ruff check`` without S rules."""
-        section = Section(7, "style", "ruff check --fix; python-docs-comments skill")
+        section = Section(8, "style", "ruff check --fix; python-docs-comments skill")
         args = ["check", "--output-format=concise", "--no-fix", "--extend-ignore", "S", "."]
         section = tool_section(project, section, "ruff", args)
         section.items = [line for line in section.items if LOCATION.match(line)]
@@ -342,6 +354,7 @@ PROBES: tuple[type[Probe], ...] = (
     DependencyProbe,
     TestProbe,
     UntestedProbe,
+    AIProbe,
     DesignProbe,
     TypesProbe,
     StyleProbe,

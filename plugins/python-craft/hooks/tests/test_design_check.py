@@ -305,12 +305,16 @@ def test_hook_feeds_findings_back_and_skips_tests(tmp_path: Path) -> None:
     assert "PCD301" in cursor.stderr
 
 
-@pytest.mark.parametrize("tool", ["design_check", "security_check", "dependency_check"])
+@pytest.mark.parametrize("tool", ["design_check", "security_check", "dependency_check", "ai_check"])
 def test_vendored_copies_match_the_source(tool: str) -> None:
     kit = Path(__file__).resolve().parents[4]
     source = (kit / f"plugins/python-craft/hooks/scripts/{tool}.py").read_text()
     template = kit / "plugins/python-craft/skills/python-scaffold/assets/project-template"
-    copies = [template / f"tools/{tool}.py.tmpl", kit / f"examples/order-pricing/tools/{tool}.py"]
+    copies = [
+        template / f"tools/{tool}.py.tmpl",
+        kit / f"examples/order-pricing/tools/{tool}.py",
+        kit / f"examples/support-assistant/tools/{tool}.py",
+    ]
 
     for copy in copies:
         assert copy.read_text() == source, f"{copy} is stale: re-copy {tool}.py (make sync-tools)"

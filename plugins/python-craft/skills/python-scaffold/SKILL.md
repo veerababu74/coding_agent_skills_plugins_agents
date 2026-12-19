@@ -36,7 +36,7 @@ so linters and type checkers in the host project ignore it. Placeholders:
    tools/dependency_check.py` and raise any PCV102 floors it reports
    (python-dependencies skill), plus `uv run pre-commit autoupdate`.
 5. Verify the empty project is green:
-   `make check` (ruff, mypy, import-linter, design, security, pytest) and `make audit`.
+   `make check` (ruff, mypy, import-linter, design, security, ai, pytest) and `make audit`.
 6. Tell the user the layout, where to add their first feature, and the
    commands (`make check`, `make test`).
 

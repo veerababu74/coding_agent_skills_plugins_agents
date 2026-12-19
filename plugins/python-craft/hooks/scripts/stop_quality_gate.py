@@ -9,6 +9,7 @@ mypy        type check
 pytest      tests (with the project's coverage threshold, if configured)
 design      SOLID/design check on the changed source files
 security    security check on the changed source files
+ai          LLM-code check (timeouts, model ids, agent loops) on changed files
 tests       every changed source module is imported by at least one test
 deps        dependency check + pip-audit, only when dependency files changed
 ==========  ==============================================================
@@ -27,13 +28,15 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 
+import ai_check
 import design_check
 import security_check
 from _hooklib import allow, keep_working, read_event, run, tail, tool_command
 from dependency_check import check_files, default_index
 from quality_report import untested_modules
 
-DEFAULT_CHECKS = "ruff,mypy,pytest,design,security,tests,deps"
+DEFAULT_CHECKS = "ruff,mypy,pytest,design,security,ai,tests,deps"
+TOOL_DIRS = frozenset({".claude", ".codex", ".cursor", ".agents"})
 TEST_DIRS = frozenset({"tests", "test"})
 CHECK_ARGS: dict[str, list[str]] = {
     "ruff": ["check", "."],
@@ -62,7 +65,22 @@ def source_targets(project_dir: Path, changed: list[Path] | None) -> list[Path]:
     """Changed non-test Python files (the whole project when git is unavailable)."""
     if changed is None:
         return [project_dir]
-    return [p for p in changed if p.suffix in {".py", ".pyi"} and not is_test(p, project_dir)]
+    return [
+        p
+        for p in changed
+        if p.suffix in {".py", ".pyi"}
+        and not is_test(p, project_dir)
+        and not is_tool_file(p, project_dir)
+    ]
+
+
+def is_tool_file(path: Path, project_dir: Path) -> bool:
+    """Files the AI tools own (installed hooks, skills), not project source."""
+    try:
+        parts = path.resolve().relative_to(project_dir.resolve()).parts
+    except ValueError:
+        return False
+    return bool(parts) and parts[0] in TOOL_DIRS
 
 
 def design_failures(project_dir: Path, targets: list[Path]) -> str | None:
@@ -76,6 +94,13 @@ def security_failures(project_dir: Path, targets: list[Path]) -> str | None:
     """Security findings for the target files."""
     config = security_check.load_security_config(project_dir)
     findings = security_check.check_paths(targets, config) if targets else []
+    return "\n".join(f.as_text() for f in findings) or None
+
+
+def ai_failures(project_dir: Path, targets: list[Path]) -> str | None:
+    """LLM-code findings for the target files."""
+    config = ai_check.load_ai_config(project_dir)
+    findings = ai_check.check_paths(targets, config) if targets else []
     return "\n".join(f.as_text() for f in findings) or None
 
 
@@ -122,6 +147,7 @@ def tool_failures(project_dir: Path, requested: set[str]) -> list[str]:
 Analysis = Callable[[Path, list[Path], list[Path] | None], str | None]
 ANALYSES: dict[str, tuple[str, Analysis]] = {  # check name -> (report title, analysis)
     "security": ("security check failed", lambda p, targets, _: security_failures(p, targets)),
+    "ai": ("AI/LLM check failed", lambda p, targets, _: ai_failures(p, targets)),
     "design": ("design check failed (SOLID / patterns)", lambda p, t, _: design_failures(p, t)),
     "tests": ("missing tests", lambda p, targets, _: untested_failures(p, targets)),
     "deps": ("dependency check failed", lambda p, _, changed: dependency_failures(p, changed)),

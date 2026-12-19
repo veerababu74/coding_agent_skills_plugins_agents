@@ -7,13 +7,15 @@ hooks:      ## Lint, type-check and test the hook scripts and logging asset
 	uv run mypy
 	uv run pytest -q
 
-example:    ## Full gate on the reference implementation
+example:    ## Full gate on both reference implementations
 	cd examples/order-pricing && uv sync && $(MAKE) check
+	cd examples/support-assistant && uv sync && $(MAKE) check
 
-TOOLS := design_check security_check dependency_check
+TOOLS := design_check security_check dependency_check ai_check
 TEMPLATE := plugins/python-craft/skills/python-scaffold/assets/project-template
-sync-tools: ## Copy the checkers into the example and the scaffold template
+sync-tools: ## Copy the checkers into the examples and the scaffold template
 	for t in $(TOOLS); do \
 		cp plugins/python-craft/hooks/scripts/$$t.py examples/order-pricing/tools/$$t.py; \
+		cp plugins/python-craft/hooks/scripts/$$t.py examples/support-assistant/tools/$$t.py; \
 		cp plugins/python-craft/hooks/scripts/$$t.py $(TEMPLATE)/tools/$$t.py.tmpl; \
 	done

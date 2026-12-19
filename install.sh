@@ -125,7 +125,7 @@ if $WANT_CLAUDE; then
     install_hook_scripts "$TARGET/.claude/hooks"
     merge_hooks_json "$PLUGIN_DIR/hooks/hooks.json" "$TARGET/.claude/settings.json" \
       '${CLAUDE_PLUGIN_ROOT}/hooks/scripts' '$CLAUDE_PROJECT_DIR/.claude/hooks'
-    log "9 hooks -> .claude/hooks/ + .claude/settings.json"
+    log "10 hooks -> .claude/hooks/ + .claude/settings.json"
   fi
   install_or_append "$KIT_DIR/instructions/CLAUDE.md" "$TARGET/CLAUDE.md"
 fi

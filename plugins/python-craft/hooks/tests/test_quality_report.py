@@ -76,7 +76,7 @@ def test_markdown_has_summary_details_and_fix_plan() -> None:
     sections = [
         Section(1, "security", "python-security skill", ["a.py:1:1 PCS106 sql"]),
         Section(2, "dependencies", "python-dependencies skill", skipped="offline"),
-        Section(5, "design", "python-refactor skill", [f"x{i}" for i in range(45)]),
+        Section(6, "design", "python-refactor skill", [f"x{i}" for i in range(45)]),
     ]
 
     text = render_markdown(sections)

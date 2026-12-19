@@ -26,6 +26,17 @@ FRAMEWORK_HINTS: dict[str, str] = {
     "celery": "Celery -> bind task ids with log_context (python-logging skill)",
     "pydantic": "Pydantic -> schemas at the edges only, not as domain models",
 }
+AI_LIBRARIES = (
+    "anthropic", "openai", "langchain", "langchain-core", "langgraph", "llama-index",
+    "llama-index-core", "pydantic-ai", "dspy", "litellm", "haystack-ai", "crewai",
+    "autogen-agentchat", "semantic-kernel", "instructor", "sentence-transformers",
+    "chromadb", "qdrant-client", "pgvector", "pinecone", "weaviate-client",
+)  # fmt: skip
+AI_HINT = (
+    "AI/LLM code ({libraries}) -> python-llm-apps skill (+ python-rag, python-ai-agents, "
+    "python-ai-observability, python-ai-evals); ai-architect / eval-engineer agents; "
+    "ai_check runs after each edit (PCA codes)"
+)
 HOOKS_DIR = Path(__file__).resolve().parent
 TOOLS = ("ruff", "mypy", "pytest", "import-linter", "pre-commit")
 
@@ -58,6 +69,8 @@ def main() -> None:
     if not names and not (event.cwd / "pyproject.toml").is_file():
         allow()  # not a Python project
     frameworks = [hint for name, hint in FRAMEWORK_HINTS.items() if name in names]
+    if ai := [name for name in AI_LIBRARIES if name in names]:
+        frameworks.append(AI_HINT.format(libraries=", ".join(ai)))
     tools = [tool for tool in TOOLS if tool in names]
     layout = "src/ layout" if (event.cwd / "src").is_dir() else "flat layout"
     package_manager = "uv" if (event.cwd / "uv.lock").exists() else "pip/other"
@@ -70,7 +83,9 @@ def main() -> None:
         (
             "- Follow AGENTS.md. Skills: python-production-code, python-rest-api, python-logging, "
             "python-docs-comments, python-testing, python-security, python-dependencies, "
-            "python-code-review, python-refactor, python-fix, python-scaffold."
+            "python-code-review, python-refactor, python-fix, python-scaffold, "
+            "python-llm-apps, python-rag, python-ai-agents, python-ai-observability, "
+            "python-ai-evals."
         ),
         (
             "- Never write a library version from memory: before adding or upgrading one run "

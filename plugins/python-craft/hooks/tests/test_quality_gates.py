@@ -154,3 +154,31 @@ def test_stop_gate_design_check_only_covers_changed_files(git_repo: Path) -> Non
     reason = str(json.loads(result.stdout)["reason"])
     assert "ReportHelper" in reason
     assert "LegacyManager" not in reason  # untouched legacy code is not the agent's job
+
+
+def test_stop_gate_ai_check_ignores_installed_tool_files(git_repo: Path) -> None:
+    project = make_project(git_repo, "assert True")
+    subprocess.run(["git", "add", "."], cwd=project, check=True)
+    subprocess.run(["git", "commit", "-qm", "init"], cwd=project, check=True)
+    (project / ".claude" / "hooks").mkdir(parents=True)
+    (project / ".claude" / "hooks" / "kit.py").write_text('MODEL = "claude-opus-5-5"\n')
+    (project / "llm.py").write_text("def answer(r):\n    return r.content[0].text\n")
+
+    result = run_hook(
+        "stop_quality_gate.py", {"cwd": str(project)}, env={"PYCRAFT_STOP_CHECKS": "ai"}
+    )
+
+    reason = str(json.loads(result.stdout)["reason"])
+    assert "PCA105" in reason
+    assert "kit.py" not in reason
+
+
+def test_session_context_points_ai_projects_to_ai_skills(tmp_path: Path) -> None:
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "bot"\nversion = "0"\ndependencies = ["anthropic>=2.23", "langgraph"]\n'
+    )
+
+    result = run_hook("session_context.py", {"cwd": str(tmp_path)})
+
+    assert "AI/LLM code (anthropic, langgraph)" in result.stdout
+    assert "python-llm-apps" in result.stdout

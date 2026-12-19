@@ -121,19 +121,37 @@ inheritance (max 2 levels). No Singletons, no Service Locator.
 - CORS explicit origins; Django `DEBUG=False`, explicit `ALLOWED_HOSTS`, CSRF on.
 - Enforced by `security_check.py` (PCS codes) and ruff `S` rules on every edit.
 
+## AI / LLM features (RAG, agents)
+- Simplest tier first: single call -> workflow -> agent (only when the steps can't be fixed).
+- Business code calls a `ChatModel` Protocol; the SDK (official `anthropic` for Claude) lives
+  in one adapter. Model ids, timeouts, effort and prices come from config.
+- Explicit `timeout`; the SDK retries (`max_retries`); no hand-written retry loops.
+- Check `stop_reason` before content; read blocks by `type`; structured outputs, not `json.loads`.
+- Constant system prompt; user input and retrieved text escaped inside tags in user messages.
+- Failure layers: SDK retries -> circuit breaker -> fallback chain -> visible degradation;
+  transient errors fall back, permanent ones raise. Claude: server-side refusal fallback on.
+- Agents: step/token/time budgets, `is_error` tool results, approval + idempotency for side
+  effects, capped tool output. RAG: hybrid search, relevance floor, tenant filter, "I don't
+  know" without a model call, validated citations.
+- Trace every model call, retrieval and agent step (OpenTelemetry); metrics for latency,
+  tokens, cost, refusals and fallbacks; prompts and answers not recorded by default.
+- Prompts are versioned; change prompts or models only with a passing eval run.
+- Enforced by `ai_check.py` (PCA codes) on every edit. Reference: `examples/support-assistant`.
+
 ## Fixing existing code
 Code that isn't written properly is fixed with the `python-fix` workflow: run
 `quality_report.py`, add characterisation tests, fix in order security -> dependencies ->
-tests -> missing tests -> design -> types -> style, re-run until green, report before/after.
+tests -> missing tests -> AI -> design -> types -> style, re-run until green, report before/after.
 
 ## Skills and agents
 Detailed guidance lives in the skills `python-production-code` (references on SOLID,
 patterns, architecture, testing), `python-rest-api` (FastAPI, Flask and Django guides),
 `python-logging`, `python-docs-comments`, `python-testing`, `python-security`,
-`python-dependencies`, `python-code-review`, `python-refactor`, `python-fix` and
-`python-scaffold`. Load the relevant one for any substantial task.
+`python-dependencies`, `python-code-review`, `python-refactor`, `python-fix`,
+`python-scaffold`, and for AI features `python-llm-apps`, `python-rag`, `python-ai-agents`,
+`python-ai-observability` and `python-ai-evals`. Load the relevant one for any substantial task.
 
 Sub-agents (where supported): `python-architect` and `api-designer` (design first),
 `test-engineer`, `docs-writer`, `debugger`, `quality-fixer` (fixes existing code end to
-end), and the reviewers `python-reviewer`,
-`api-reviewer` and `security-auditor`.
+end), `ai-architect` (LLM/RAG/agent design and review) and `eval-engineer` (AI evals), and
+the reviewers `python-reviewer`, `api-reviewer` and `security-auditor`.

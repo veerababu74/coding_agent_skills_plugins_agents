@@ -16,7 +16,7 @@ the fix**.
    surrounding code to understand intent.
 2. **Run the gates** if available and include their results:
    `ruff check .`, `ruff format --check .`, `mypy .`, `pytest -q`, plus
-   the kit's `design_check.py` and `security_check.py` on the changed files
+   the kit's `design_check.py`, `security_check.py` and `ai_check.py` on the changed files
    (hooks dir from the session-start hook, or `tools/`). For a whole-project
    assessment run `quality_report.py` instead and hand fixing to the
    `python-fix` skill.
@@ -33,6 +33,12 @@ mutable defaults, wrong exception swallowed.
 **Security (blocker)**: injection (SQL/shell/path), `eval`/`pickle` on input,
 secrets in code or logs, missing timeouts, unvalidated external input,
 insecure deserialisation, `verify=False`.
+
+**AI / LLM code (major)**: no timeout or a hand-written retry loop around
+the SDK; model id in code; `while True` agent loop; `content[0].text` or
+`json.loads(text)` without checking `stop_reason`; user input in the system
+prompt; no fallback or degradation path; RAG without a "no context" path;
+side-effect tools without approval (`python-llm-apps`, `python-ai-agents`).
 
 **Design / SOLID (major)**
 - SRP: class/function doing several jobs? (> ~30-line functions, > 4 params,

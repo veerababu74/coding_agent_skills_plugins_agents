@@ -1,7 +1,7 @@
 {
   "name": "python-craft",
-  "version": "1.3.0",
-  "description": "Production-grade Python where every class and function follows SOLID and the right design pattern, enforced by an automatic design checker after each edit. 7 skills (incl. REST APIs for FastAPI/Flask/Django, logging, docs), 8 sub-agents, 7 quality and safety hooks.",
+  "version": "1.4.0",
+  "description": "Production-grade Python where every class and function follows SOLID and the right design pattern, enforced by checkers after each edit: design, security, dependencies (live PyPI) and AI/LLM code. 16 skills (REST APIs, testing, security, fixing legacy code, LLM apps, RAG, agents, AI observability and evals), 11 sub-agents, 10 quality and safety hooks.",
   "author": {
     "name": "python-craft-kit maintainers"
   },
@@ -16,6 +16,11 @@
     "django",
     "rest-api",
     "logging",
-    "hooks"
+    "hooks",
+    "llm",
+    "rag",
+    "ai-agents",
+    "observability",
+    "evals"
   ]
 }

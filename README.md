@@ -5,9 +5,10 @@ write production-grade Python:** SOLID, the right design patterns (and only
 the right ones), clean layered architecture, REST APIs done properly in
 FastAPI, Flask and Django, structured logging, useful docstrings and
 comments, strict typing, real tests, secure code and **current library
-versions checked live against PyPI**. And when code isn't written properly,
-`/python-fix` repairs it in priority order. The result is code any developer
-can understand, maintain and scale.
+versions checked live against PyPI**. It also covers **AI features**: LLM
+calls, RAG and agents with fallbacks, tracing, monitoring and evals. And when
+code isn't written properly, `/python-fix` repairs it in priority order. The
+result is code any developer can understand, maintain and scale.
 
 ## The core idea: every class and function is checked, not just described
 
@@ -76,7 +77,7 @@ other ways AI-written Python goes wrong:
 | PCS110 / 112 | secrets written to logs; exception details returned to clients |
 
 **`/python-fix`** runs the quality report (security → dependencies → failing
-tests → untested modules → design → types → style), writes characterisation
+tests → untested modules → AI → design → types → style), writes characterisation
 tests before touching untested code, fixes one category at a time with ruff,
 mypy and pytest green after each step, and ends with a before/after table:
 
@@ -92,14 +93,59 @@ mypy and pytest green after each step, and ends with a before/after table:
 a password in the logs, unverified JWT, `requests==2.19.0` with 10 known
 vulnerabilities, a `UserManager` god class with no tests.)
 
+## AI features: LLM apps, RAG and agents that survive production
+
+LLM calls fail in more ways than normal APIs: they time out, get rate
+limited, go down, refuse, stop mid-sentence, and return untrusted text.
+Agents add new ways: looping forever, wrong tool arguments, unapproved
+actions. Five skills, two agents, a checker and a runnable reference cover
+it:
+
+| Need | Skill | What you get |
+|---|---|---|
+| Any code that calls an LLM | `python-llm-apps` | `ChatModel` port + adapters; config-driven models; timeouts and SDK retries; fallback chain, circuit breaker, graceful degradation; Claude server-side refusal fallback; `stop_reason` handling; structured outputs; prompt-injection defence; when to use LangGraph, LlamaIndex, Pydantic AI, DSPy |
+| Search-and-answer over documents | `python-rag` | chunking, hybrid BM25 + vector search with RRF, relevance floors, tenant filters, "I don't know" without a model call, validated citations |
+| Tool-using agents | `python-ai-agents` | bounded loop (step, token, time budgets), `is_error` tool results, approval + idempotency for side effects, capped tool output, checkpointing |
+| Tracing and monitoring | `python-ai-observability` | OpenTelemetry spans (yours + the Anthropic SDK's), latency/token/cost/refusal/fallback metrics, privacy-safe content modes, dashboards and SLO alerts |
+| Proving a change is better | `python-ai-evals` | JSONL golden sets, deterministic graders first, calibrated LLM judges, RAG and agent metrics, CI pass-rate gates |
+
+Failure will happen, so the reference adds a defence at each layer:
+
+```
+request -> SDK retries (429/5xx/timeouts, backoff)
+        -> circuit breaker per model (stop calling a model that keeps failing)
+        -> fallback chain (claude-opus-5-5 -> claude-sonnet-5-5 -> ...)
+        -> server-side refusal fallback (Claude)
+        -> graceful degradation (best passages, labelled DEGRADED) instead of an error page
+```
+
+`ai_check.py` runs after every edit and flags the mechanical mistakes:
+
+| Code | What it catches |
+|---|---|
+| PCA101 | LLM client without an explicit `timeout` |
+| PCA102 | model id hard-coded outside config / composition root |
+| PCA103 | unbounded agent loop (`while True`, `while ... stop_reason`) |
+| PCA104 | `json.loads` on model text (use structured outputs) |
+| PCA105 | `content[0].text` without checking `stop_reason` / block type |
+| PCA106 | user input formatted into the system prompt (prompt injection) |
+| PCA107 | hand-written retry loop on top of SDK retries |
+
+Agents: `ai-architect` designs and reviews AI features; `eval-engineer` builds
+eval sets and compares prompt or model changes. The reference
+`examples/support-assistant` (RAG + bounded agent + FastAPI) runs offline
+with a deterministic model, calls Claude through the official `anthropic`
+SDK when configured, and is tested against the real SDK with a mock
+transport: 129 tests, 97% coverage, offline eval gate in `make check`.
+
 ## Tool support
 
 | | Claude Code | Codex | Cursor |
 |---|---|---|---|
-| Always-on rules | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` | `AGENTS.md` + 10 `.cursor/rules/*.mdc` |
-| 11 skills (`SKILL.md`) | `.claude/skills/` | `.agents/skills/` | reads either of those |
-| 9 sub-agents | `.claude/agents/` | n/a | reads `.claude/agents/` (or `.cursor/agents/`) |
-| 9 hooks | `.claude/settings.json` | `.codex/hooks.json` | `.cursor/hooks.json` (7 of 9) |
+| Always-on rules | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` | `AGENTS.md` + 11 `.cursor/rules/*.mdc` |
+| 16 skills (`SKILL.md`) | `.claude/skills/` | `.agents/skills/` | reads either of those |
+| 11 sub-agents | `.claude/agents/` | n/a | reads `.claude/agents/` (or `.cursor/agents/`) |
+| 10 hooks | `.claude/settings.json` | `.codex/hooks.json` | `.cursor/hooks.json` (8 of 10) |
 | Distribution | plugin marketplace **or** `install.sh` | `install.sh` | `install.sh` |
 
 ## What's inside
@@ -108,16 +154,17 @@ vulnerabilities, a `UserManager` god class with no tests.)
 python-craft-kit/
 ├── .claude-plugin/marketplace.json     # makes this repo a Claude Code plugin marketplace
 ├── plugins/python-craft/               # the plugin: single source of skills, agents and hooks
-│   ├── skills/                         # 11 skills (below)
-│   ├── agents/                         # 9 sub-agents (below)
+│   ├── skills/                         # 16 skills (below)
+│   ├── agents/                         # 11 sub-agents (below)
 │   └── hooks/
 │       ├── hooks.json                  # Claude Code wiring
-│       ├── scripts/                    # 9 hooks; design/security/dependency checkers; quality_report.py
-│       └── tests/                      # 169 tests, hooks run as real subprocesses in every tool's format
+│       ├── scripts/                    # 10 hooks; design/security/dependency/AI checkers; quality_report.py
+│       └── tests/                      # 206 tests, hooks run as real subprocesses in every tool's format
 ├── instructions/AGENTS.md, CLAUDE.md   # the standard in one page
 ├── codex/hooks.json                    # Codex hook wiring
 ├── cursor/rules/*.mdc, cursor/hooks.json
 ├── examples/order-pricing/             # reference: CLI + FastAPI API over a clean domain, 73 tests
+├── examples/support-assistant/         # reference: RAG + agent with fallbacks, tracing, evals, 129 tests
 ├── install.sh                          # one-command install into any project
 └── pyproject.toml, Makefile, .github/  # the kit's own CI: ruff, mypy --strict, pytest
 ```
@@ -135,6 +182,11 @@ python-craft-kit/
 | `python-code-review` | reviews and PRs | Runs the gates and checkers; BLOCKER/MAJOR/MINOR findings with fixes |
 | `python-refactor` | cleanup and legacy code | Characterisation tests first; smell-to-pattern map |
 | `python-fix` | "this code isn't written properly" | Quality report → characterisation tests → prioritised fixes using the other skills/agents → re-check → before/after report |
+| `python-llm-apps` | any code that calls an LLM | Port + adapters, timeouts, SDK retries, fallback chain, circuit breaker, degradation, refusal fallback, `stop_reason`, structured outputs, prompt injection, AI framework choice; tested recipes |
+| `python-rag` | document Q&A, knowledge bases | Chunking, hybrid search + RRF, relevance floors, tenant filters, "I don't know", citations, RAG evals |
+| `python-ai-agents` | tool-using agents | Bounded loop, strict idempotent tools, approvals, `is_error` results, checkpoints, multi-agent only when it pays |
+| `python-ai-observability` | tracing and monitoring AI | OpenTelemetry GenAI spans, SDK spans, latency/token/cost/refusal/fallback metrics, privacy, alerts |
+| `python-ai-evals` | proving changes are better | Golden JSONL sets, deterministic graders, calibrated judges, CI gates, offline vs online |
 | `python-scaffold` | new projects | src layout, layers, logging, uv, ruff, mypy strict, pytest-cov, import-linter, pre-commit, design + security + dependency checks, `make audit`, CI |
 
 ### Sub-agents: reusable specialists
@@ -148,24 +200,27 @@ python-craft-kit/
 | `debugger` | Reproduces, finds the root cause, fixes minimally with a regression test | yes |
 | `python-reviewer` | Independent review: correctness, SOLID, typing, tests | no |
 | `api-reviewer` | HTTP semantics, schemas, problem details, auth/BOLA, logging, docs | no |
+| `ai-architect` | Designs and reviews LLM/RAG/agent features: tier, ports, fallbacks, safety, tracing, evals, framework choice | no |
+| `eval-engineer` | Builds eval sets and graders; compares prompt or model changes with pass rates and cost | yes |
 | `security-auditor` | OWASP API Top 10, secrets, injection, crypto, settings, dependencies; runs the security and dependency checkers | no |
 
 ### Hooks: automatic guard rails
 | Hook | When | Does | Claude | Codex | Cursor |
 |---|---|---|:-:|:-:|:-:|
-| `session_context` | session start | Detects FastAPI/Flask/Django/SQLAlchemy/Celery and tooling; tells the agent which skill or reference to use | ✓ | ✓ | – |
+| `session_context` | session start | Detects FastAPI/Flask/Django/SQLAlchemy/Celery, AI libraries (anthropic, openai, LangChain/LangGraph, LlamaIndex, vector stores...) and tooling; tells the agent which skill or reference to use | ✓ | ✓ | – |
 | `protect_files` | before edits | Blocks `.env`, keys, credentials, lock files, `.git/`, **committed migrations** | ✓ | ✓ | – |
 | `guard_bash` | before shell | Blocks `rm -rf /`, force-push, `reset --hard`, `--no-verify`, `curl \| sh`, `DROP TABLE`, ... | ✓ | ✓ | ✓ |
 | `design_gate` | after edits | Runs the SOLID/design checker on the edited file; the agent fixes findings immediately | ✓ | ✓ | ✓ |
 | `python_quality_gate` | after edits | `ruff check --fix` + `ruff format`; reports leftovers, always including ruff's security (`S`) rules | ✓ | ✓ | ✓ |
 | `security_gate` | after edits | Runs the security checker (PCS101-112) on the edited file | ✓ | ✓ | ✓ |
+| `ai_gate` | after edits | Runs the AI/LLM checker (PCA101-107) on the edited file | ✓ | ✓ | ✓ |
 | `dependency_gate` | after edits to dependency files | Live PyPI check: no lower bound, floor behind latest, known vulnerabilities (silent offline) | ✓ | ✓ | ✓ |
 | `secret_scan` | after edits | Finds AWS/GitHub/Stripe/... keys, private keys, passwords, credentialed URLs (never echoes them) | ✓ | ✓ | ✓ |
-| `stop_quality_gate` | agent finishes | ruff, mypy, pytest (+coverage floor), design and security checks on changed files, **tests required for changed modules**, dependency check + pip-audit when dependencies changed; the agent keeps working until green | ✓ | ✓ | ✓ |
+| `stop_quality_gate` | agent finishes | ruff, mypy, pytest (+coverage floor), design, security and AI checks on changed files, **tests required for changed modules**, dependency check + pip-audit when dependencies changed; the agent keeps working until green | ✓ | ✓ | ✓ |
 
 Escape hatches: `PYCRAFT_ALLOW_PROTECTED=1`, `PYCRAFT_ALLOW_DANGEROUS=1`,
-`PYCRAFT_STOP_CHECKS=ruff,mypy,pytest,design,security,tests,deps` (any subset, or `off`),
-`# pycraft: allow-secret`, `# security: ignore[PCSxxx] <reason>` and
+`PYCRAFT_STOP_CHECKS=ruff,mypy,pytest,design,security,ai,tests,deps` (any subset, or `off`),
+`# pycraft: allow-secret`, `# security: ignore[PCSxxx] <reason>`, `# ai: ignore[PCAxxx] <reason>` and
 `# deps: ignore[PCVxxx] <reason>` on a line. `PYCRAFT_PYPI_URL` points the
 dependency check at a mirror; `PYCRAFT_CACHE_DIR` moves its 24-hour cache.
 
@@ -223,6 +278,9 @@ Here's a traceback from prod with request_id 7f3c...      → debugger
 /python-fix src/legacy/                                    → quality report, tests, fixes, before/after
 Add Celery to this project.                               → python-dependencies: latest version from PyPI
 Use the quality-fixer agent on the billing package.
+Add a "chat with our docs" endpoint using Claude.          → ai-architect, python-rag, python-llm-apps
+Our agent sometimes loops and costs too much.              → python-ai-agents (budgets), python-ai-observability
+Is the new prompt better than the old one?                 → eval-engineer, python-ai-evals
 ```
 
 ## Learn from the example
@@ -241,11 +299,24 @@ cd examples/order-pricing && make install && make check
 APP_LOG_JSON=true uv run order-pricing-api      # then open /docs on port 8000 in a browser
 ```
 
+`examples/support-assistant` is the AI reference: RAG with hybrid search and
+citations, a bounded tool-using agent, a fallback chain with circuit
+breakers and graceful degradation, Claude's server-side refusal fallback,
+OpenTelemetry tracing and cost metrics, and an eval harness that gates
+`make check`. It runs offline by default; set `APP_LLM_PROVIDER=anthropic`
+after `ant auth login` (or with `ANTHROPIC_API_KEY`) to use Claude.
+
+```bash
+cd examples/support-assistant && make install && make check
+uv run support-assistant ask "How long does a refund take?"
+uv run support-assistant eval
+```
+
 ## Develop the kit
 
 ```bash
-uv sync && make check     # hooks: ruff + mypy --strict + 169 tests; example: full gate
-make sync-tools           # after editing a checker: refresh the copies in the example and template
+uv sync && make check     # hooks: ruff + mypy --strict + 206 tests; both examples: full gate
+make sync-tools           # after editing a checker: refresh the copies in the examples and template
 ```
 
 ## Customise

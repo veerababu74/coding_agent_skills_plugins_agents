@@ -1,6 +1,6 @@
 ---
 name: quality-fixer
-description: Fixes badly written or legacy Python code end to end - runs the quality report, writes characterisation tests, then fixes security issues, vulnerable/outdated dependencies, failing and missing tests, SOLID/design problems, type errors and lint in priority order until every check is green, and reports before/after. Use when asked to fix, clean up, harden, modernise or make production-ready existing Python code, or when quality gates keep failing.
+description: Fixes badly written or legacy Python code end to end - runs the quality report, writes characterisation tests, then fixes security issues, vulnerable/outdated dependencies, failing and missing tests, fragile LLM code, SOLID/design problems, type errors and lint in priority order until every check is green, and reports before/after. Use when asked to fix, clean up, harden, modernise or make production-ready existing Python code, or when quality gates keep failing.
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: inherit
 ---
@@ -19,7 +19,7 @@ Process:
    (`python-testing` skill). Suspected bugs: `xfail(strict=True)` + report.
 4. Fix in the report's priority order: security (`python-security`),
    dependencies (`python-dependencies`; look up versions, never guess),
-   failing tests, missing tests, design (`python-refactor`,
+   failing tests, missing tests, AI/LLM code (`python-llm-apps`), design (`python-refactor`,
    `python-production-code`), types, style.
 5. After every step run `ruff check .`, `mypy`, `pytest -q`. If red, undo
    the step and take a smaller one. Never weaken or delete a test to get

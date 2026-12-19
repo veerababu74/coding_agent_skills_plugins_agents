@@ -43,9 +43,10 @@ with a test proving the fix.
 | 2 | dependencies | Upgrade vulnerable packages to the suggested version, raise outdated floors one major at a time, read migration guides | `python-dependencies` |
 | 3 | tests | Make failing tests pass (fix the code, not the test, unless the test is wrong); raise coverage above the floor | `python-testing`; `debugger` for failures |
 | 4 | untested | Real tests for each listed module (behaviour, not just import) | `python-testing`, `test-engineer` |
-| 5 | design | Refactor per PCD finding: extract functions/classes, Strategy + registry, inject dependencies, rename vague names | `python-refactor`, `python-production-code`; `python-architect` for layering |
-| 6 | types | Add annotations, replace `Any`/dicts with dataclasses/TypedDicts, fix real type bugs | `python-production-code` |
-| 7 | style | `ruff check --fix`, `ruff format`; docstrings for public API | `python-docs-comments` |
+| 5 | ai | Fix each PCA finding: timeout from settings, model id to config, bounded loop, structured outputs, check `stop_reason`, user text out of the system prompt, drop manual retries | `python-llm-apps`, `python-ai-agents`; `ai-architect` to review |
+| 6 | design | Refactor per PCD finding: extract functions/classes, Strategy + registry, inject dependencies, rename vague names | `python-refactor`, `python-production-code`; `python-architect` for layering |
+| 7 | types | Add annotations, replace `Any`/dicts with dataclasses/TypedDicts, fix real type bugs | `python-production-code` |
+| 8 | style | `ruff check --fix`, `ruff format`; docstrings for public API | `python-docs-comments` |
 
 Rules for every step:
 
@@ -55,7 +56,7 @@ Rules for every step:
 - Never mix a behaviour change with a refactor. Public API changes need a
   deprecation shim unless the user agreed to break it.
 - Don't silence findings to get green. `# design: ignore[...]`,
-  `# security: ignore[...]`, `# deps: ignore[...]` only with a reason a
+  `# security: ignore[...]`, `# ai: ignore[...]`, `# deps: ignore[...]` only with a reason a
   reviewer would accept, and list each one in the final report.
 
 ## 4. Verify and report

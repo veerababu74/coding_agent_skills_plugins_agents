@@ -1,0 +1,114 @@
+[project]
+name = "support-assistant"
+version = "0.1.0"
+description = "Reference implementation: production RAG and a bounded agent with fallbacks, tracing and evals."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.23",
+    "fastapi>=0.168.3",
+    "opentelemetry-api>=1.46.2",
+    "opentelemetry-exporter-otlp-proto-http>=1.46.2",
+    "opentelemetry-sdk>=1.46.2",
+    "pydantic>=2.14.4",
+    "uvicorn>=0.58",
+]
+
+[project.scripts]
+support-assistant = "support_assistant.interfaces.cli:main"
+support-assistant-api = "support_assistant.interfaces.api.main:serve"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18",
+    "import-linter>=2.18",
+    "mypy>=2.5",
+    "pip-audit>=2.10",
+    "pre-commit>=4.7",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "ruff>=0.17.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/support_assistant"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "N", "UP", "B", "C4", "C90", "SIM", "RET", "PL", "S", "PT",
+    "D", "ANN", "ARG", "ERA", "T20", "G", "LOG", "FAST", "BLE", "RUF",
+]
+ignore = ["D100", "D104", "D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "D", "ANN", "PLR2004"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+mypy_path = "src"
+files = ["src", "tests"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config --cov=support_assistant --cov-report=term-missing --cov-fail-under=85"
+markers = ["live: calls the real Claude API (needs credentials; skipped by default)"]
+
+[tool.coverage.run]
+branch = true
+omit = ["*/interfaces/api/main.py"]  # only starts the server
+
+# ---------------------------------------------------------------- kit checks
+[tool.pycraft.design]
+core-dirs = ["domain", "application", "evaluation"]
+domain-dirs = ["domain"]
+
+# ---------------------------------------------------------------- layering
+[tool.importlinter]
+root_package = "support_assistant"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers point inward"
+type = "layers"
+layers = [
+    "support_assistant.interfaces",
+    "support_assistant.bootstrap",
+    "support_assistant.infrastructure | support_assistant.evaluation",
+    "support_assistant.application",
+    "support_assistant.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Business logic never imports an LLM SDK or web framework"
+type = "forbidden"
+source_modules = ["support_assistant.domain", "support_assistant.application", "support_assistant.evaluation"]
+forbidden_modules = ["anthropic", "fastapi", "uvicorn", "pydantic"]
+
+[[tool.importlinter.contracts]]
+name = "Domain is pure Python"
+type = "forbidden"
+source_modules = ["support_assistant.domain"]
+forbidden_modules = ["opentelemetry"]
