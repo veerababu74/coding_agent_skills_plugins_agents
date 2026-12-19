@@ -3,4 +3,4 @@ type: llm
 weight: 3
 ---
 
-Uses an async HTTP client (httpx.AsyncClient or aiohttp), never requests or time.sleep inside async code. Concurrency is bounded to 20 (Semaphore or a worker pool). Tasks are owned (asyncio.TaskGroup, or gather over awaited coroutines), never a dropped create_task. There is a timeout on requests or on the whole batch. Cancellation is not swallowed (no except CancelledError without raise, no bare except). The client is shared or created once, not one per URL.
+Judge the download.py code shown in the reply. Pass when most of these hold: async HTTP client shared across calls (not one client per URL); concurrency capped at 20; tasks owned by a TaskGroup or awaited gather (no dropped create_task); timeouts on requests or the batch; cancellation not swallowed (no bare except, no except CancelledError without raise); a clear choice for what happens when one URL fails.

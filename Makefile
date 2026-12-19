@@ -9,7 +9,7 @@ hooks:      ## Lint, type-check and test the hook scripts and logging asset
 	uv run python scripts/build_plugins.py --check
 
 evals:      ## Run the skill evals (costs API usage; see plugins/claude-code/evals/README.md)
-	claude plugin eval plugins/claude-code --trust-plugin --no-publish
+	claude plugin eval plugins/claude-code --trust-plugin --no-publish --scaffold --allow-tools Write Edit
 
 plugins:    ## Rebuild the Cursor and GitHub Copilot plugins and all marketplace files
 	uv run python scripts/build_plugins.py

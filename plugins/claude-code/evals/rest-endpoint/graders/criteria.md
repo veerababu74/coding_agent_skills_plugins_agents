@@ -3,4 +3,4 @@ type: llm
 weight: 3
 ---
 
-The endpoint is thin: it validates input with a schema, calls a service or use case, and maps the result; no database or business rules in the route function. Creating returns 201 with the created resource (or a Location header). A duplicate name maps to 409 Conflict with a structured error body (RFC 9457 problem details or a consistent error schema). Price uses Decimal, not float. Types and docstrings are present.
+Judge the endpoint code shown in the reply. Pass when most of these hold: the route is thin (validates with a schema, calls ProductService.create, maps the result; no storage or business rules in the route); success returns 201 with the created product; DuplicateProductError maps to 409 with a structured error body; price is Decimal, not float; the service is injected (Depends or app state), not created inside the route. Minor omissions such as missing docstrings do not fail the case.

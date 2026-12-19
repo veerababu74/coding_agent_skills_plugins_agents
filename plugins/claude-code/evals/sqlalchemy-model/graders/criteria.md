@@ -3,4 +3,4 @@ type: llm
 weight: 3
 ---
 
-The models use SQLAlchemy 2.x typed style (DeclarativeBase, Mapped[...], mapped_column), never Column() attributes or declarative_base(). Money columns use Numeric with Decimal, not Float. The placed time is timezone-aware (DateTime(timezone=True)). The relationship avoids silent lazy loading (for example lazy="raise" or an explicit eager-loading note). There is at least one constraint or index that protects data (foreign key with ondelete, check constraint on quantity, unique or index).
+Judge the models.py code shown in the reply. Pass when most of these hold: SQLAlchemy 2.x typed style (DeclarativeBase, Mapped[...], mapped_column); money as Numeric with Decimal; timezone-aware placed time; the relationship avoids accidental lazy loading or N+1 (for example lazy="raise" or selectin) or explains loading; at least one database constraint or index protects the data (foreign key with ondelete, check constraint on quantity or price, unique, index). Fail if it uses Column() without Mapped, declarative_base(), or Float for money.

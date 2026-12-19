@@ -592,12 +592,13 @@ make sync-tools           # after editing a checker: refresh the examples, the t
 make evals                # run the skill evals (uses API credits; see plugins/claude-code/evals/README.md)
 ```
 
-**Skill evals.** `plugins/claude-code/evals/` holds cases (SQLAlchemy model,
-Pydantic schemas, async fan-out, REST endpoint, fixing SQL injection) for
-`claude plugin eval`. Each case runs with and without the plugin and is
-graded by regexes and an LLM judge, so the report shows what the skills
-change. Check the cases without spending anything:
-`claude plugin eval plugins/claude-code --max-cost-usd 0 --runs 1 --no-publish --trust-plugin`.
+**Skill evals.** `plugins/claude-code/evals/` holds real tasks for
+`claude plugin eval` (SQLAlchemy models, Pydantic schemas, async downloads, a
+REST endpoint, fixing SQL injection), each in a small starter project. Claude
+writes the files; regexes check them and an LLM judges the code. Each case
+runs with and without the plugin, and a grader records whether the right
+skill loaded. Check the cases without spending anything:
+`claude plugin eval plugins/claude-code --max-cost-usd 0 --runs 1 --no-publish --trust-plugin --scaffold --allow-tools Write Edit`.
 
 **Keep descriptions short.** Every skill and agent description is loaded into
 every session. Keep each to one or two sentences: what it does plus

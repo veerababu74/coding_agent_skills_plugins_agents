@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: rest-endpoint
+execution:
+  prompt: "Add a POST endpoint to create a product (name, price, stock) to this FastAPI service, in src/catalog/interfaces/api/products.py, and include its router in the app. Use the existing ProductService and handle duplicate names. When you're done, show the final contents of every file you created or changed."
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+context:
+  scaffold_script: scaffold.sh
