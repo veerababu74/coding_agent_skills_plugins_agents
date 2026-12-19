@@ -12,12 +12,14 @@ decides which one runs.
 |---|---|---|
 | `OrderRepository` | `InMemoryOrderRepository` | Default; tests and local runs. |
 | `OrderRepository` | `JsonFileOrderRepository` | `APP_ORDERS_FILE`; atomic rewrite via a temp file. |
+| `OrderRepository` | `SqlAlchemyOrderRepository` | `APP_DATABASE_URL`; SQLAlchemy 2.x, Alembic migrations (`infrastructure.sql`). |
 | `Clock` | `SystemClock` | Timezone-aware UTC time. |
 | `EventPublisher` | `InMemoryEventBus` | Synchronous fan-out; one failing handler doesn't stop the others. |
 
 `log_order_placed` is an example subscriber that writes an audit log line.
-A SQL repository or a message-queue publisher would be one more class here
-plus one line in `bootstrap`.
+All three repositories pass the same contract tests
+(`tests/integration/test_order_repository_contract.py`). A message-queue
+publisher would be one more class here plus one line in `bootstrap`.
 
 <!-- pycraft:begin modules -->
 | Module | Purpose |
@@ -98,7 +100,7 @@ Process-local storage. Used in tests and for quick demos.
 |---|---|---|---|
 | `add` | method | `add(order: Order) -> None` | Store the order. |
 | `get` | method | `get(order_id: OrderId) -> Order` | Return the order or raise ``OrderNotFoundError``. |
-| `list_all` | method | `list_all() -> Iterator[Order]` | Iterate over stored orders in insertion order. |
+| `list_all` | method | `list_all() -> Iterator[Order]` | Iterate over stored orders, oldest first. |
 
 ### `JsonFileOrderRepository`
 
@@ -112,7 +114,7 @@ Stores orders in a JSON file. Swap for a SQL adapter without touching other laye
 |---|---|---|---|
 | `add` | method | `add(order: Order) -> None` | Append the order and rewrite the file atomically. |
 | `get` | method | `get(order_id: OrderId) -> Order` | Return the order or raise ``OrderNotFoundError``. |
-| `list_all` | method | `list_all() -> Iterator[Order]` | Iterate over stored orders. |
+| `list_all` | method | `list_all() -> Iterator[Order]` | Iterate over stored orders, oldest first. |
 
 ### Functions
 

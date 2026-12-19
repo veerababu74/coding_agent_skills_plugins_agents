@@ -22,21 +22,28 @@ FRAMEWORK_HINTS: dict[str, str] = {
     "flask": "Flask -> python-rest-api skill, references/flask.md",
     "django": "Django -> python-rest-api skill, references/django.md",
     "djangorestframework": "Django REST Framework -> references/django.md",
-    "sqlalchemy": "SQLAlchemy -> Repository + Unit of Work (design-patterns.md)",
+    "sqlalchemy": (
+        "SQLAlchemy -> python-sqlalchemy skill (typed models, repositories, Alembic); "
+        "data-architect agent"
+    ),
+    "alembic": "Alembic -> python-sqlalchemy skill, migration recipes and drift check",
     "celery": "Celery -> bind task ids with log_context (python-logging skill)",
-    "pydantic": "Pydantic -> schemas at the edges only, not as domain models",
+    "pydantic": "Pydantic -> python-pydantic skill: v2 schemas at the edges, not domain models",
+    "langchain": "LangChain -> python-langchain-langgraph skill (create_agent + middleware)",
+    "langgraph": "LangGraph -> python-langchain-langgraph skill (state, retries, interrupts)",
+    "google-adk": "Google ADK -> python-google-adk skill (output_key, Workflow, sessions)",
 }
 AI_LIBRARIES = (
     "anthropic", "openai", "langchain", "langchain-core", "langgraph", "llama-index",
     "llama-index-core", "pydantic-ai", "dspy", "litellm", "haystack-ai", "crewai",
-    "autogen-agentchat", "semantic-kernel", "instructor", "sentence-transformers",
+    "autogen-agentchat", "semantic-kernel", "instructor", "google-adk", "sentence-transformers",
     "chromadb", "qdrant-client", "pgvector", "pinecone", "weaviate-client",
 )  # fmt: skip
 AI_HINT = (
     "AI/LLM code ({libraries}) -> python-llm-apps skill (+ python-rag, python-ai-agents, "
     "python-ai-observability, python-ai-evals, python-prompt-design); ai-architect / "
     "eval-engineer / prompt-engineer agents; "
-    "ai_check runs after each edit (PCA codes)"
+    "ai_check runs after each edit (PCA codes), framework_check too (PCF codes)"
 )
 HOOKS_DIR = Path(__file__).resolve().parent
 TOOLS = ("ruff", "mypy", "pytest", "import-linter", "pre-commit")
@@ -86,7 +93,8 @@ def main() -> None:
             "python-docs-comments, python-testing, python-security, python-dependencies, "
             "python-code-review, python-refactor, python-fix, python-scaffold, "
             "python-llm-apps, python-rag, python-ai-agents, python-ai-observability, "
-            "python-ai-evals, python-prompt-design, python-module-docs."
+            "python-ai-evals, python-prompt-design, python-module-docs, python-sqlalchemy, "
+            "python-pydantic, python-langchain-langgraph, python-google-adk."
         ),
         (
             "- Document every package you add or change: "

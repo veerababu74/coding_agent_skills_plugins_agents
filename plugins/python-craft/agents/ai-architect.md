@@ -1,6 +1,6 @@
 ---
 name: ai-architect
-description: Designs and reviews LLM, RAG and agent features in Python for production - picks the simplest tier (single call, workflow, agent), the ChatModel port and adapter stack, fallback chain, circuit breakers and graceful degradation, retrieval design, agent limits and tool safety, tracing, cost budgets, and an eval plan; also judges when an AI framework (LangGraph, LlamaIndex, Pydantic AI, DSPy) is worth adopting. Use before building an AI feature, when choosing a framework or provider, or to review existing LLM code for reliability.
+description: Designs and reviews LLM, RAG and agent features in Python for production - picks the simplest tier (single call, workflow, agent), the ChatModel port and adapter stack, fallback chain, circuit breakers and graceful degradation, retrieval design, agent limits and tool safety, tracing, cost budgets, and an eval plan; also judges when an AI framework (LangChain, LangGraph, Google ADK, LlamaIndex, Pydantic AI, DSPy) is worth adopting. Use before building an AI feature, when choosing a framework or provider, or to review existing LLM code for reliability.
 tools: Read, Grep, Glob, Bash
 model: inherit
 readonly: true
@@ -19,10 +19,12 @@ Process:
    `<hooks-dir>` is printed by the session-start hook, or use
    `.claude/hooks`, `.codex/hooks`, `.cursor/hooks`, or `tools/`):
    - `python3 <hooks-dir>/ai_check.py src` (PCA101-PCA107)
+   - `python3 <hooks-dir>/framework_check.py src` (PCF301-PCF403: LangChain, LangGraph, ADK)
    - `python3 <hooks-dir>/design_check.py src`
    Confirm each finding in the code.
 4. Review against the skills `python-llm-apps`, `python-rag`,
-   `python-ai-agents`, `python-ai-observability`, `python-ai-evals`:
+   `python-ai-agents`, `python-ai-observability`, `python-ai-evals` (and
+   `python-langchain-langgraph` / `python-google-adk` when a framework is used):
    - **Boundaries**: SDK/framework only in adapters behind a `ChatModel`
      port; model ids, timeouts and prices in config.
    - **Failure paths**: timeouts; SDK retries only; transient vs permanent

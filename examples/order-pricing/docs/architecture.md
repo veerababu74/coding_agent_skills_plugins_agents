@@ -5,7 +5,8 @@
 ## Overview
 
 Order pricing is a small service that prices orders (line subtotals minus a
-pluggable discount), stores them and announces each placed order. It shows
+pluggable discount), stores them (memory, a JSON file, or SQL through
+SQLAlchemy 2.x and Alembic) and announces each placed order. It shows
 SOLID and common design patterns in a layout any developer can extend.
 
 Entry points:
@@ -55,6 +56,7 @@ The full import graph generated from the code:
 | `order_pricing.application` | Use cases: commands and queries that orchestrate the domain through its ports. | [order_pricing.application](modules/order_pricing.application.md) |
 | `order_pricing.domain` | Business rules. Must not import from other layers or any framework. | [order_pricing.domain](modules/order_pricing.domain.md) |
 | `order_pricing.infrastructure` | Adapters that implement the domain ports: in-memory repositories, clock, event bus. | [order_pricing.infrastructure](modules/order_pricing.infrastructure.md) |
+| `order_pricing.infrastructure.sql` | SQL storage with SQLAlchemy 2.x: tables, engine and session factory, repository. | [order_pricing.infrastructure.sql](modules/order_pricing.infrastructure.sql.md) |
 | `order_pricing.interfaces` | Entry points (CLI and HTTP API) that translate input into use-case calls. | [order_pricing.interfaces](modules/order_pricing.interfaces.md) |
 | `order_pricing.interfaces.api` | HTTP interface (FastAPI). Translates HTTP <-> use cases; holds no business rules. | [order_pricing.interfaces.api](modules/order_pricing.interfaces.api.md) |
 | `order_pricing.interfaces.api.routes` | One router module per resource. | [order_pricing.interfaces.api.routes](modules/order_pricing.interfaces.api.routes.md) |
@@ -65,14 +67,17 @@ flowchart TD
     order_pricing_application["order_pricing.application"]
     order_pricing_domain["order_pricing.domain"]
     order_pricing_infrastructure["order_pricing.infrastructure"]
+    order_pricing_infrastructure_sql["order_pricing.infrastructure.sql"]
     order_pricing_interfaces["order_pricing.interfaces"]
     order_pricing_interfaces_api["order_pricing.interfaces.api"]
     order_pricing_interfaces_api_routes["order_pricing.interfaces.api.routes"]
     order_pricing --> order_pricing_application
     order_pricing --> order_pricing_domain
     order_pricing --> order_pricing_infrastructure
+    order_pricing --> order_pricing_infrastructure_sql
     order_pricing_application --> order_pricing_domain
     order_pricing_infrastructure --> order_pricing_domain
+    order_pricing_infrastructure_sql --> order_pricing_domain
     order_pricing_interfaces --> order_pricing
     order_pricing_interfaces --> order_pricing_application
     order_pricing_interfaces --> order_pricing_domain

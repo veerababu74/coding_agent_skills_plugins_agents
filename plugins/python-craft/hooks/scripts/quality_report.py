@@ -9,10 +9,11 @@ knows and orders the results by what to fix first:
 3. tests          failing tests and coverage below the project's threshold
 4. untested       source modules that no test imports
 5. ai             LLM-code findings (ai_check)
-6. design         SOLID / design-pattern findings (design_check)
-7. types          mypy
-8. style          the rest of ruff
-9. docs           module documentation missing, incomplete or stale (module_docs)
+6. frameworks     outdated SQLAlchemy/Pydantic/LangChain/LangGraph/ADK use (framework_check)
+7. design         SOLID / design-pattern findings (design_check)
+8. types          mypy
+9. style          the rest of ruff
+10. docs          module documentation missing, incomplete or stale (module_docs)
 
 Usage::
 
@@ -40,6 +41,7 @@ from typing import Protocol
 
 import ai_check
 import design_check
+import framework_check
 import module_docs
 import security_check
 from _hooklib import run, tool_command
@@ -317,12 +319,29 @@ class AIProbe:
         return section
 
 
+class FrameworkProbe:
+    """Outdated or fragile framework use (SQLAlchemy 1.x, Pydantic v1, LangChain 0.x...)."""
+
+    def run(self, project: Project) -> Section:
+        """framework_check over the source roots."""
+        section = Section(
+            6,
+            "frameworks",
+            "python-sqlalchemy / python-pydantic / python-langchain-langgraph / "
+            "python-google-adk skills",
+        )
+        config = framework_check.load_framework_config(project.root)
+        findings = framework_check.check_paths(project.source_roots, config)
+        section.items = [f.as_text() for f in findings]
+        return section
+
+
 class DesignProbe:
     """SOLID / design-pattern findings."""
 
     def run(self, project: Project) -> Section:
         """design_check over the source roots."""
-        section = Section(6, "design", "python-refactor skill, python-architect agent")
+        section = Section(7, "design", "python-refactor skill, python-architect agent")
         config = design_check.load_config(project.root)
         findings = design_check.check_paths(project.source_roots, config)
         section.items = [f.as_text() for f in findings]
@@ -334,7 +353,7 @@ class TypesProbe:
 
     def run(self, project: Project) -> Section:
         """Mypy using the project's own configuration."""
-        section = Section(7, "types", "python-production-code skill")
+        section = Section(8, "types", "python-production-code skill")
         section = tool_section(project, section, "mypy", [])
         section.items = [line for line in section.items if ": error:" in line]
         return section
@@ -345,7 +364,7 @@ class StyleProbe:
 
     def run(self, project: Project) -> Section:
         """``ruff check`` without S rules."""
-        section = Section(8, "style", "ruff check --fix; python-docs-comments skill")
+        section = Section(9, "style", "ruff check --fix; python-docs-comments skill")
         args = ["check", "--output-format=concise", "--no-fix", "--extend-ignore", "S", "."]
         section = tool_section(project, section, "ruff", args)
         section.items = [line for line in section.items if LOCATION.match(line)]
@@ -357,7 +376,7 @@ class DocsProbe:
 
     def run(self, project: Project) -> Section:
         """module_docs check over the whole project."""
-        section = Section(9, "docs", "module_docs.py outline; python-module-docs skill")
+        section = Section(10, "docs", "module_docs.py outline; python-module-docs skill")
         config = module_docs.load_docs_config(project.root)
         if not config.enabled:
             section.skipped = "disabled in [tool.pycraft.docs]"
@@ -373,6 +392,7 @@ PROBES: tuple[type[Probe], ...] = (
     TestProbe,
     UntestedProbe,
     AIProbe,
+    FrameworkProbe,
     DesignProbe,
     TypesProbe,
     StyleProbe,

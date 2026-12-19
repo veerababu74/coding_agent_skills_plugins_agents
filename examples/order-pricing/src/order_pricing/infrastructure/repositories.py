@@ -33,8 +33,8 @@ class InMemoryOrderRepository:
             raise OrderNotFoundError(order_id) from None
 
     def list_all(self) -> Iterator[Order]:
-        """Iterate over stored orders in insertion order."""
-        yield from self._orders.values()
+        """Iterate over stored orders, oldest first."""
+        yield from sorted(self._orders.values(), key=_age)
 
 
 class JsonFileOrderRepository:
@@ -58,9 +58,8 @@ class JsonFileOrderRepository:
         return _deserialize(record)
 
     def list_all(self) -> Iterator[Order]:
-        """Iterate over stored orders."""
-        for record in self._load().values():
-            yield _deserialize(record)
+        """Iterate over stored orders, oldest first."""
+        yield from sorted((_deserialize(record) for record in self._load().values()), key=_age)
 
     def _load(self) -> dict[str, dict[str, Any]]:
         if not self._path.exists():
@@ -83,6 +82,11 @@ class JsonFileOrderRepository:
 
 # Mapping between domain objects and storage records lives in the adapter,
 # so the domain never knows how it is persisted. ``Any`` is confined to JSON.
+
+
+def _age(order: Order) -> tuple[datetime, str]:
+    """Sort key shared by the adapters: oldest first, ``id`` breaks ties."""
+    return order.placed_at, order.id
 
 
 def _serialize(order: Order) -> dict[str, Any]:

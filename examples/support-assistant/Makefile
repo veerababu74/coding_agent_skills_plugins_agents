@@ -1,4 +1,4 @@
-.PHONY: install format lint typecheck test layers design security ai docs docs-outline docs-render eval audit check
+.PHONY: install format lint typecheck test layers design security ai frameworks docs docs-outline docs-render eval audit check
 
 install:      ## Install deps and git hooks
 	uv sync
@@ -36,6 +36,9 @@ eval:         ## Golden dataset, offline model; fails below the pass-rate thresh
 eval-live:    ## Same dataset against Claude (needs `ant auth login` or ANTHROPIC_API_KEY; costs money)
 	APP_LLM_PROVIDER=anthropic uv run support-assistant eval --min-pass-rate 0.9
 
+frameworks:   ## SQLAlchemy 2.x, Pydantic v2, LangChain/LangGraph 1.x, ADK 2.x usage; no-op without them
+	uv run python tools/framework_check.py src
+
 docs:         ## Module docs: a page per package, every public symbol, valid diagrams, not stale
 	uv run python tools/module_docs.py check
 
@@ -52,4 +55,4 @@ audit:        ## Vulnerable or outdated dependencies (needs network)
 	uv run pip-audit --skip-editable
 	uv run python tools/dependency_check.py
 
-check: lint typecheck layers design security ai docs test eval   ## Everything CI runs
+check: lint typecheck layers design security ai frameworks docs test eval   ## Everything CI runs

@@ -15,7 +15,7 @@ this code; review it with fresh eyes.
 2. Run what the project provides (prefer `uv run` when `uv.lock` exists):
    `ruff check .`, `ruff format --check .`, `mypy`, `pytest -q`, and the
    kit's checkers on the changed files: `design_check.py`,
-   `security_check.py`, `ai_check.py` (in the hooks dir the session-start hook prints, or
+   `security_check.py`, `ai_check.py`, `framework_check.py` (in the hooks dir the session-start hook prints, or
    `tools/`). Do not install new tools; note what was unavailable.
    Changed modules without tests are a MAJOR finding.
 3. Review using the `python-code-review` skill's checklist and report

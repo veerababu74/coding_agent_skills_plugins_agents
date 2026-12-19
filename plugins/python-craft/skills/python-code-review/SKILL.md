@@ -16,7 +16,7 @@ the fix**.
    surrounding code to understand intent.
 2. **Run the gates** if available and include their results:
    `ruff check .`, `ruff format --check .`, `mypy .`, `pytest -q`, plus
-   the kit's `design_check.py`, `security_check.py` and `ai_check.py` on the changed files
+   the kit's `design_check.py`, `security_check.py`, `ai_check.py` and `framework_check.py` on the changed files
    (hooks dir from the session-start hook, or `tools/`). For a whole-project
    assessment run `quality_report.py` instead and hand fixing to the
    `python-fix` skill.

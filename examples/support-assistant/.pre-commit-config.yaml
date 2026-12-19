@@ -40,3 +40,9 @@ repos:
         language: system
         types: [python]
         files: ^src/
+      - id: framework-check
+        name: framework check (SQLAlchemy/Pydantic/LangChain/LangGraph/ADK)
+        entry: uv run python tools/framework_check.py
+        language: system
+        types: [python]
+        files: ^src/

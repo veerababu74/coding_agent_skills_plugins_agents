@@ -1,0 +1,19 @@
+---
+description: LangChain 1.x, LangGraph 1.x and Google ADK 2.x - adapters behind ports, middleware, limits, checkpointers, human review, offline tests
+globs: **/*.py
+alwaysApply: false
+---
+
+# Agent frameworks (full guides: python-langchain-langgraph, python-google-adk skills; ai-architect agent)
+
+- The framework is an adapter behind a port (`Triager`, `Answerer`); domain and use cases never import it.
+- One Pydantic schema for structured output; validate model output at the adapter; wrap framework errors once (`raise DomainError(...) from exc`) so the use case can fall back.
+- Model ids from settings; a timeout on every model; one retry layer (SDK or middleware/policy, not both).
+- LangChain: `init_chat_model(...)`, `create_agent(model, tools, system_prompt, response_format=ToolStrategy(Schema), middleware=[...])`.
+- Middleware: `PIIMiddleware`, `ModelCallLimitMiddleware(exit_behavior="error")` (PCF304), `ToolCallLimitMiddleware`, `ModelRetryMiddleware(on_failure="error")` (PCF303), `ModelFallbackMiddleware`, `HumanInTheLoopMiddleware` for side effects.
+- `recursion_limit` is a backstop only (each middleware hook is a graph step).
+- Removed APIs (PCF301/302): `LLMChain`, `AgentExecutor`, `initialize_agent`, `langchain.memory`, `langchain.llms`, `langgraph.prebuilt.create_react_agent`.
+- LangGraph: JSON-safe `TypedDict` state (`model_dump(mode="json")`); `RetryPolicy(retry_on=transient)`, `TimeoutPolicy`; checkpointer + `thread_id`; `interrupt()` needs `compile(checkpointer=...)` (PCF305); `Command(resume=...)`; `Send` for fan-out.
+- ADK: `LlmAgent(output_schema=..., output_key=...)` and read `session.state` (PCF401); `retry_config`, `timeout`, `RunConfig(max_llm_calls=...)`; `Workflow(edges=[...])` instead of Sequential/Parallel/LoopAgent (PCF403); durable session service from bootstrap, `InMemoryRunner` only in tests (PCF402).
+- Trace config: `run_name`, `tags`, `metadata` with the prompt version; no customer content in metadata.
+- Test offline: fake chat model (`FakeMessagesListChatModel` + `bind_tools`) or fake `BaseLlm`; assert retries, fallbacks, limits, invalid output, interrupt/resume.

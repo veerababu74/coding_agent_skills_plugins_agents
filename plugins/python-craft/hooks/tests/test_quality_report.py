@@ -135,7 +135,7 @@ def test_docs_probe_reports_missing_pages_and_respects_opt_out(tmp_path: Path) -
     )
     disabled = DocsProbe().run(Project(root))
 
-    assert section.priority == 9
+    assert section.priority == 10
     assert any("PDC101" in item for item in section.items)
     assert disabled.skipped
     assert not disabled.items

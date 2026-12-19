@@ -12,6 +12,8 @@ from order_pricing.infrastructure.repositories import (
     InMemoryOrderRepository,
     JsonFileOrderRepository,
 )
+from order_pricing.infrastructure.sql.database import build_engine, build_session_factory
+from order_pricing.infrastructure.sql.repository import SqlAlchemyOrderRepository
 from order_pricing.logging_config import configure_logging as _configure_logging
 
 # Third-party loggers that are too chatty at INFO for production.
@@ -40,7 +42,10 @@ def configure_logging(settings: Settings) -> None:
 
 
 def build_orders_repository(settings: Settings) -> OrderRepository:
-    """Choose the storage adapter from configuration."""
+    """Choose the storage adapter from configuration: SQL, JSON file or memory."""
+    if settings.database_url is not None:
+        engine = build_engine(settings.database_url)
+        return SqlAlchemyOrderRepository(build_session_factory(engine))
     if settings.orders_file is None:
         return InMemoryOrderRepository()
     return JsonFileOrderRepository(settings.orders_file)

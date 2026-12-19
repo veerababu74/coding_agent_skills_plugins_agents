@@ -5,13 +5,20 @@ description = "Reference implementation: order pricing with SOLID, Strategy, Fac
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.168.3",
+    "sqlalchemy>=2.1.10",
     "uvicorn>=0.58",
 ]
 
 [project.scripts]
 order-pricing = "order_pricing.interfaces.cli:main"
 order-pricing-api = "order_pricing.interfaces.api.main:serve"
+
+[project.optional-dependencies]
+postgres = [
+    "psycopg[binary]>=3.3.10",
+]
 
 [dependency-groups]
 dev = [
@@ -84,7 +91,7 @@ python_version = "3.12"
 strict = true
 warn_unreachable = true
 mypy_path = "src"
-files = ["src", "tests"]
+files = ["src", "tests", "migrations"]
 
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]

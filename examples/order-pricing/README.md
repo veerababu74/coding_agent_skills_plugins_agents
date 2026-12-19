@@ -38,6 +38,20 @@ curl -i -X POST localhost:8000/v1/orders -H 'content-type: application/json' \
 The domain and application layers did not change when the API was added:
 that is the architecture working.
 
+## Database (`infrastructure/sql/`, `migrations/`)
+
+Set `APP_DATABASE_URL` to store orders in SQL with SQLAlchemy 2.x (SQLite or
+PostgreSQL via `uv sync --extra postgres`). Typed `Mapped[...]` table models
+stay separate from domain models; money is `Numeric(12, 2)`, times are UTC-aware,
+relationships are `lazy="raise"`, and Alembic owns the schema.
+
+```bash
+export APP_DATABASE_URL="sqlite:///orders.db"
+make migrate                        # alembic upgrade head
+make migration m="add order notes"  # after editing tables.py; read the script
+make migrations-check               # models and migrations agree (also a test)
+```
+
 ## Where to find each principle
 
 | Principle / pattern | Where | What to notice |
@@ -48,7 +62,7 @@ that is the architecture working.
 | **Liskov** | every `DiscountPolicy` | All honour the same contract: return a non-negative amount, never raise for valid lines |
 | **Interface Segregation** | `domain/ports.py` | `OrderReader` / `OrderWriter`; `PlaceOrder` depends only on `OrderWriter` |
 | **Dependency Inversion** | `PlaceOrder.__init__` | Receives Protocols; never builds storage, reads env, or calls `datetime.now()` |
-| **Repository** | `infrastructure/repositories.py` | In-memory and JSON adapters, interchangeable; mapping stays in the adapter |
+| **Repository** | `infrastructure/repositories.py`, `infrastructure/sql/` | In-memory, JSON and SQLAlchemy adapters pass one contract test; mapping stays in the adapter |
 | **Observer** | `infrastructure/events.py` | Side effects subscribe to `OrderPlaced`; a failing subscriber is isolated |
 | **Command** | `application/commands.py` | Immutable request objects decoupled from CLI parsing |
 | **Composition root** | `bootstrap.py` | The only module that chooses concrete classes (config picks the storage) |

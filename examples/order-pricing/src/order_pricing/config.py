@@ -28,6 +28,8 @@ class Settings:
         log_json: JSON log lines (production) instead of readable console output.
         service_name: Added to every log line to tell services apart.
         orders_file: JSON storage file; ``None`` keeps orders in memory.
+        database_url: SQLAlchemy URL (e.g. ``postgresql+psycopg://...``); wins over
+            ``orders_file``. Run ``alembic upgrade head`` before starting.
     """
 
     environment: Environment = Environment.DEVELOPMENT
@@ -35,6 +37,7 @@ class Settings:
     log_json: bool = False
     service_name: str = "order-pricing"
     orders_file: Path | None = None
+    database_url: str | None = None
 
     @classmethod
     def from_env(cls) -> Self:
@@ -49,4 +52,5 @@ class Settings:
             log_json=os.getenv(f"{ENV_PREFIX}LOG_JSON", default_json).lower() in TRUE_VALUES,
             service_name=os.getenv(f"{ENV_PREFIX}SERVICE_NAME", "order-pricing"),
             orders_file=Path(orders_file) if orders_file else None,
+            database_url=os.getenv(f"{ENV_PREFIX}DATABASE_URL") or None,
         )

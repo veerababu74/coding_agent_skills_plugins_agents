@@ -59,6 +59,11 @@
           },
           {
             "type": "command",
+            "command": "python3 .codex/hooks/framework_gate.py",
+            "timeout": 30
+          },
+          {
+            "type": "command",
             "command": "python3 .codex/hooks/dependency_gate.py",
             "timeout": 60
           },

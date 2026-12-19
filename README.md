@@ -175,18 +175,59 @@ diagrams and runnable examples. `module_docs.py check` runs in the stop hook:
 | PDC109 | `TODO(docs)` placeholder left |
 | PDC110 | generated section out of date with the code |
 
-Both examples ship complete docs (`examples/*/docs/`): 15 pages, 86 diagrams
+All three examples ship complete docs (`examples/*/docs/`): 23 pages, 123 diagrams
 rendered with mermaid-cli, and every Python example runs. `make docs-render`
 renders a project's diagrams when Node is available.
+
+## Data layer, Pydantic and agent frameworks
+
+Four skills teach the current, production way to use the libraries most
+projects lean on, each verified against the latest release:
+
+- **`python-sqlalchemy`** (SQLAlchemy 2.x + Alembic): typed `Mapped[...]`
+  models with a naming convention, `Numeric`/`Decimal` money, UTC
+  timestamps, database constraints, `lazy="raise"` relationships, optimistic
+  locking, one session per unit of work, repositories that map rows to domain
+  objects, migrations with a drift check, and one contract test suite run
+  against every repository implementation.
+- **`python-pydantic`** (v2): Pydantic at the edges only, strict and frozen
+  input models, reusable `Annotated` types, validators, discriminated unions,
+  settings with `SecretStr`, and error output that never echoes input.
+- **`python-langchain-langgraph`** (LangChain 1.x, LangGraph 1.x):
+  `create_agent` with middleware (call limits, retries that raise instead of
+  hiding the error, fallback model, PII redaction, human approval),
+  JSON-safe graph state, retry and timeout policies, checkpointers,
+  `interrupt` + `Command(resume=...)`, fan-out with `Send`.
+- **`python-google-adk`** (ADK 2.x): `LlmAgent` with `output_schema` and
+  `output_key`, `Workflow` graphs instead of the deprecated
+  Sequential/Parallel/Loop agents, `retry_config`, error callbacks,
+  `max_llm_calls`, durable sessions.
+
+The `data-architect` agent designs and reviews schemas. `framework_check.py`
+runs after every edit:
+
+| Codes | What they catch |
+|---|---|
+| PCF101-107 | untyped `Column` models, `session.query()`, `declarative_base()`, `create_all()` outside tests, float money columns, naive `DateTime`, `lazy="dynamic"` |
+| PCF201-205 | Pydantic v1 APIs: `class Config`, `@validator`/`@root_validator`, `.dict()`/`parse_obj`, `pydantic.BaseSettings`, v1 config keys (`orm_mode`...) |
+| PCF301-305 | removed LangChain 0.x APIs (chains, memory, `AgentExecutor`), deprecated `create_react_agent`, retry middleware that hides the error, agents without a call limit, `interrupt()` without a checkpointer |
+| PCF401-403 | ADK `output_schema` without `output_key`, in-memory runners/sessions in production code, deprecated Sequential/Parallel/Loop agents |
+
+Two references show it working: `examples/order-pricing` now stores orders
+in SQLAlchemy with Alembic migrations (the same contract tests run against
+the memory, JSON and SQL repositories), and `examples/agent-frameworks`
+implements one ticket-triage use case on LangChain, LangGraph and Google ADK
+behind a single port, with fallbacks, human review, durable sessions and
+offline tests that drive the real framework code with fake models.
 
 ## Tool support
 
 | | Claude Code | Codex | Cursor |
 |---|---|---|---|
-| Always-on rules | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` | `AGENTS.md` + 13 `.cursor/rules/*.mdc` |
-| 18 skills (`SKILL.md`) | `.claude/skills/` | `.agents/skills/` | reads either of those |
-| 12 sub-agents | `.claude/agents/` | n/a | reads `.claude/agents/` (or `.cursor/agents/`) |
-| 10 hooks | `.claude/settings.json` | `.codex/hooks.json` | `.cursor/hooks.json` (8 of 10) |
+| Always-on rules | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` | `AGENTS.md` + 15 `.cursor/rules/*.mdc` |
+| 22 skills (`SKILL.md`) | `.claude/skills/` | `.agents/skills/` | reads either of those |
+| 13 sub-agents | `.claude/agents/` | n/a | reads `.claude/agents/` (or `.cursor/agents/`) |
+| 11 hooks | `.claude/settings.json` | `.codex/hooks.json` | `.cursor/hooks.json` (9 of 11) |
 | Distribution | plugin marketplace **or** `install.sh` | `install.sh` | `install.sh` |
 
 ## What's inside
@@ -195,17 +236,18 @@ renders a project's diagrams when Node is available.
 python-craft-kit/
 ├── .claude-plugin/marketplace.json     # makes this repo a Claude Code plugin marketplace
 ├── plugins/python-craft/               # the plugin: single source of skills, agents and hooks
-│   ├── skills/                         # 18 skills (below)
-│   ├── agents/                         # 12 sub-agents (below)
+│   ├── skills/                         # 22 skills (below)
+│   ├── agents/                         # 13 sub-agents (below)
 │   └── hooks/
 │       ├── hooks.json                  # Claude Code wiring
-│       ├── scripts/                    # 10 hooks; design/security/dependency/AI/docs checkers; quality_report.py
-│       └── tests/                      # 234 tests, hooks run as real subprocesses in every tool's format
+│       ├── scripts/                    # 11 hooks; design/security/dependency/AI/framework/docs checkers; quality_report.py
+│       └── tests/                      # 267 tests, hooks run as real subprocesses in every tool's format
 ├── instructions/AGENTS.md, CLAUDE.md   # the standard in one page
 ├── codex/hooks.json                    # Codex hook wiring
 ├── cursor/rules/*.mdc, cursor/hooks.json
-├── examples/order-pricing/             # reference: CLI + FastAPI API over a clean domain, 73 tests
+├── examples/order-pricing/             # reference: CLI + FastAPI + SQLAlchemy/Alembic over a clean domain, 95 tests
 ├── examples/support-assistant/         # reference: RAG + agent with fallbacks, tracing, evals, 129 tests
+├── examples/agent-frameworks/          # reference: one use case on LangChain, LangGraph and Google ADK, 60 tests
 ├── install.sh                          # one-command install into any project
 └── pyproject.toml, Makefile, .github/  # the kit's own CI: ruff, mypy --strict, pytest
 ```
@@ -230,6 +272,10 @@ python-craft-kit/
 | `python-ai-observability` | tracing and monitoring AI | OpenTelemetry GenAI spans, SDK spans, latency/token/cost/refusal/fallback metrics, privacy, alerts |
 | `python-ai-evals` | proving changes are better | Golden JSONL sets, deterministic graders, calibrated judges, CI gates, offline vs online |
 | `python-prompt-design` | writing or fixing prompts | Requirements brief, context with reasons, data in tags, structured outputs, varied examples, eval cases, versioning; templates per task type |
+| `python-sqlalchemy` | database models and repositories | SQLAlchemy 2.x typed models, naming conventions, UTC timestamps, constraints, `lazy="raise"`, optimistic locking, sessions and units of work, repositories behind ports, Alembic migrations with drift checks, contract tests on a real database |
+| `python-pydantic` | schemas, validation, settings | Pydantic v2 at the edges only, strict and frozen models, validators vs. domain rules, aliases, discriminated unions, `TypeAdapter`, pydantic-settings with `SecretStr`, safe error output |
+| `python-langchain-langgraph` | LangChain agents and LangGraph workflows | `create_agent` + middleware (retries that raise, fallbacks, call limits, PII, human approval), structured output, JSON-safe graph state, retry/timeout policies, `interrupt` + checkpointers, `Send` fan-out, adapters behind your ports |
+| `python-google-adk` | Google ADK agents | `LlmAgent` with `output_schema` and `output_key`, `Workflow` graphs (sequence, routing, fan-out), retry config, error callbacks, `max_llm_calls`, durable `DatabaseSessionService`, tests with a fake model |
 | `python-scaffold` | new projects | src layout, layers, logging, uv, ruff, mypy strict, pytest-cov, import-linter, pre-commit, design + security + dependency checks, `make audit`, CI |
 
 ### Sub-agents: reusable specialists
@@ -246,6 +292,7 @@ python-craft-kit/
 | `ai-architect` | Designs and reviews LLM/RAG/agent features: tier, ports, fallbacks, safety, tracing, evals, framework choice | no |
 | `eval-engineer` | Builds eval sets and graders; compares prompt or model changes with pass rates and cost | yes |
 | `prompt-engineer` | Turns requirements into a versioned prompt with examples and eval cases; iterates on pass rates | yes |
+| `data-architect` | Designs SQLAlchemy models, constraints, indexes, transactions, repositories and migrations; reviews data layers | no |
 | `security-auditor` | OWASP API Top 10, secrets, injection, crypto, settings, dependencies; runs the security and dependency checkers | no |
 
 ### Hooks: automatic guard rails
@@ -258,13 +305,14 @@ python-craft-kit/
 | `python_quality_gate` | after edits | `ruff check --fix` + `ruff format`; reports leftovers, always including ruff's security (`S`) rules | ✓ | ✓ | ✓ |
 | `security_gate` | after edits | Runs the security checker (PCS101-112) on the edited file | ✓ | ✓ | ✓ |
 | `ai_gate` | after edits | Runs the AI/LLM checker (PCA101-107) on the edited file | ✓ | ✓ | ✓ |
+| `framework_gate` | after edits | Runs the framework checker (SQLAlchemy, Pydantic, LangChain/LangGraph, ADK: PCF101-403) on the edited file | ✓ | ✓ | ✓ |
 | `dependency_gate` | after edits to dependency files | Live PyPI check: no lower bound, floor behind latest, known vulnerabilities (silent offline) | ✓ | ✓ | ✓ |
 | `secret_scan` | after edits | Finds AWS/GitHub/Stripe/... keys, private keys, passwords, credentialed URLs (never echoes them) | ✓ | ✓ | ✓ |
-| `stop_quality_gate` | agent finishes | ruff, mypy, pytest (+coverage floor), design, security and AI checks on changed files, **tests required for changed modules**, **module docs for changed packages**, dependency check + pip-audit when dependencies changed; the agent keeps working until green | ✓ | ✓ | ✓ |
+| `stop_quality_gate` | agent finishes | ruff, mypy, pytest (+coverage floor), design, security, AI and framework checks on changed files, **tests required for changed modules**, **module docs for changed packages**, dependency check + pip-audit when dependencies changed; the agent keeps working until green | ✓ | ✓ | ✓ |
 
 Escape hatches: `PYCRAFT_ALLOW_PROTECTED=1`, `PYCRAFT_ALLOW_DANGEROUS=1`,
-`PYCRAFT_STOP_CHECKS=ruff,mypy,pytest,design,security,ai,tests,docs,deps` (any subset, or `off`),
-`# pycraft: allow-secret`, `# security: ignore[PCSxxx] <reason>`, `# ai: ignore[PCAxxx] <reason>` and
+`PYCRAFT_STOP_CHECKS=ruff,mypy,pytest,design,security,ai,frameworks,tests,docs,deps` (any subset, or `off`),
+`# pycraft: allow-secret`, `# security: ignore[PCSxxx] <reason>`, `# ai: ignore[PCAxxx] <reason>`, `# frameworks: ignore[PCFxxx] <reason>` and
 `# deps: ignore[PCVxxx] <reason>` on a line. `PYCRAFT_PYPI_URL` points the
 dependency check at a mirror; `PYCRAFT_CACHE_DIR` moves its 24-hour cache.
 
@@ -296,7 +344,7 @@ project's own ruff, mypy and pytest (via `uv run` when there's a `uv.lock`).
 /plugin marketplace add <github-user>/python-craft-kit
 /plugin install python-craft@python-craft-kit
 ```
-Skills, agents and all ten hooks come with the plugin. Skills are namespaced,
+Skills, agents and all eleven hooks come with the plugin. Skills are namespaced,
 e.g. `/python-craft:python-rest-api`.
 
 ### Option C: user-level for Codex and Cursor
@@ -327,6 +375,9 @@ Our agent sometimes loops and costs too much.              → python-ai-agents 
 Is the new prompt better than the old one?                 → eval-engineer, python-ai-evals
 Write a prompt that triages support emails into teams.     → prompt-engineer, python-prompt-design
 Document the billing package with diagrams.                → docs-writer, python-module-docs
+Add an invoices table with line items.                     → data-architect, python-sqlalchemy, Alembic
+Build the ticket router as a LangGraph workflow.           → ai-architect, python-langchain-langgraph
+Move our agent to Google ADK with durable sessions.        → python-google-adk, python-pydantic
 ```
 
 ## Learn from the example

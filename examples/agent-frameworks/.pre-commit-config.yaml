@@ -1,0 +1,48 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-yaml
+      - id: check-toml
+      - id: detect-private-key
+      - id: check-added-large-files
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: uv run mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: design-check
+        name: design check (SOLID)
+        entry: uv run python tools/design_check.py
+        language: system
+        types: [python]
+        files: ^src/
+      - id: security-check
+        name: security check (web/crypto)
+        entry: uv run python tools/security_check.py
+        language: system
+        types: [python]
+        files: ^src/
+      - id: ai-check
+        name: ai check (LLM code)
+        entry: uv run python tools/ai_check.py
+        language: system
+        types: [python]
+        files: ^src/
+      - id: framework-check
+        name: framework check (SQLAlchemy/Pydantic/LangChain/LangGraph/ADK)
+        entry: uv run python tools/framework_check.py
+        language: system
+        types: [python]
+        files: ^src/

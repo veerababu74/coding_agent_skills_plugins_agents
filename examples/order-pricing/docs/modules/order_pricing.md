@@ -53,6 +53,7 @@ classDiagram
         +log_json: bool
         +service_name: str
         +orders_file: Path
+        +database_url: str
         +from_env() Self
     }
     class ContextFilter {
@@ -99,7 +100,7 @@ Deployment environments.
 
 Immutable configuration.
 
-**Create:** `Settings(environment: Environment = Environment.DEVELOPMENT, log_level: str = 'INFO', log_json: bool = False, service_name: str = 'order-pricing', orders_file: Path | None = None)`
+**Create:** `Settings(environment: Environment = Environment.DEVELOPMENT, log_level: str = 'INFO', log_json: bool = False, service_name: str = 'order-pricing', orders_file: Path | None = None, database_url: str | None = None)`
 
 | Member | Kind | Signature | What it does |
 |---|---|---|---|
@@ -158,7 +159,7 @@ Human-friendly format for local development: ``... message key=value``.
 | Function | Module | Signature | What it does |
 |---|---|---|---|
 | `configure_logging` | `bootstrap.py` | `configure_logging(settings: Settings) -> None` | Configure process-wide logging once, at startup. |
-| `build_orders_repository` | `bootstrap.py` | `build_orders_repository(settings: Settings) -> OrderRepository` | Choose the storage adapter from configuration. |
+| `build_orders_repository` | `bootstrap.py` | `build_orders_repository(settings: Settings) -> OrderRepository` | Choose the storage adapter from configuration: SQL, JSON file or memory. |
 | `build_container` | `bootstrap.py` | `build_container(settings: Settings \| None = None) -> Container` | Wire the application. Tests can pass their own settings or build fakes directly. |
 | `current_context` | `logging_config.py` | `current_context() -> Mapping[str, object]` | Return the fields bound by the enclosing ``log_context`` blocks. |
 | `log_context` | `logging_config.py` | `log_context(**fields: object) -> Iterator[None]` | Attach ``fields`` to every record logged inside the block. |
@@ -170,16 +171,20 @@ Human-friendly format for local development: ``... message key=value``.
 ## How it works
 
 `build_container` reads `Settings` (from the environment unless the caller
-passes its own), chooses the repository (`JsonFileOrderRepository` when
+passes its own), chooses the repository (`SqlAlchemyOrderRepository` when
+`APP_DATABASE_URL` is set, else `JsonFileOrderRepository` when
 `APP_ORDERS_FILE` is set, otherwise `InMemoryOrderRepository`), subscribes
 the audit-log handler to the event bus, and builds the two use cases.
 
 ```mermaid
 flowchart TD
     env(["APP_* environment variables"]) --> settings["Settings.from_env()"]
-    settings --> choose{"orders_file set?"}
+    settings --> db{"database_url set?"}
+    db -- yes --> sql["build_engine + SqlAlchemyOrderRepository"]
+    db -- no --> choose{"orders_file set?"}
     choose -- yes --> json["JsonFileOrderRepository(path)"]
     choose -- no --> memory["InMemoryOrderRepository()"]
+    sql --> wire
     json --> wire
     memory --> wire["build_container()"]
     clock["SystemClock()"] --> wire
@@ -232,7 +237,7 @@ before a line is written.
 
 
 <!-- pycraft:begin connections -->
-**Depends on:** `order_pricing.application`, `order_pricing.domain`, `order_pricing.infrastructure`
+**Depends on:** `order_pricing.application`, `order_pricing.domain`, `order_pricing.infrastructure`, `order_pricing.infrastructure.sql`
 
 **Used by:** `order_pricing.interfaces`, `order_pricing.interfaces.api`
 
@@ -244,6 +249,7 @@ flowchart LR
     order_pricing --> order_pricing_application["order_pricing.application"]
     order_pricing --> order_pricing_domain["order_pricing.domain"]
     order_pricing --> order_pricing_infrastructure["order_pricing.infrastructure"]
+    order_pricing --> order_pricing_infrastructure_sql["order_pricing.infrastructure.sql"]
     order_pricing_interfaces["order_pricing.interfaces"] --> order_pricing
     order_pricing_interfaces_api["order_pricing.interfaces.api"] --> order_pricing
     classDef current stroke-width:3px

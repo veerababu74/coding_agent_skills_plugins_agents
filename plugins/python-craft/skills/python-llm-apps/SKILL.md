@@ -1,6 +1,6 @@
 ---
 name: python-llm-apps
-description: Build production-grade LLM features in Python - Claude/Anthropic SDK (or any provider) behind a ChatModel port, config-driven models, timeouts and SDK retries, fallback chains, circuit breakers, graceful degradation, server-side refusal fallbacks, stop_reason handling, structured outputs, versioned prompts, prompt-injection defence, token and cost budgets, and choosing between the raw SDK and AI frameworks (LangChain, LangGraph, LlamaIndex, Pydantic AI, DSPy). Use when adding or changing any code that calls an LLM, choosing an AI framework, or fixing ai_check findings (PCA codes).
+description: Build production-grade LLM features in Python - Claude/Anthropic SDK (or any provider) behind a ChatModel port, config-driven models, timeouts and SDK retries, fallback chains, circuit breakers, graceful degradation, server-side refusal fallbacks, stop_reason handling, structured outputs, versioned prompts, prompt-injection defence, token and cost budgets, and choosing between the raw SDK and AI frameworks (LangChain, LangGraph, Google ADK, LlamaIndex, Pydantic AI, DSPy). Use when adding or changing any code that calls an LLM, choosing an AI framework, or fixing ai_check findings (PCA codes).
 ---
 
 # Production LLM Features
@@ -140,7 +140,9 @@ trace. Add a framework when it removes real work you would otherwise build:
 
 | Framework | Worth it for |
 |---|---|
-| LangGraph | durable, resumable multi-step agent graphs with checkpoints |
+| LangChain `create_agent` | tool-calling agents with ready-made middleware (limits, retries, fallbacks, PII, approvals): `python-langchain-langgraph` skill |
+| LangGraph | durable, resumable multi-step agent graphs with checkpoints: `python-langchain-langgraph` skill |
+| Google ADK | Gemini-first agents, `Workflow` graphs, managed sessions: `python-google-adk` skill |
 | LlamaIndex / Haystack | many document loaders and index types for RAG |
 | Pydantic AI | typed agents and tool schemas from Python types |
 | DSPy | optimising prompts against a metric |

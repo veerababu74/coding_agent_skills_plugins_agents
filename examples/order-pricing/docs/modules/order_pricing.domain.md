@@ -165,9 +165,11 @@ classDiagram
     OrderReader <|-- OrderRepository
     OrderReader <|.. InMemoryOrderRepository
     OrderReader <|.. JsonFileOrderRepository
+    OrderReader <|.. SqlAlchemyOrderRepository
     OrderWriter <|-- OrderRepository
     OrderWriter <|.. InMemoryOrderRepository
     OrderWriter <|.. JsonFileOrderRepository
+    OrderWriter <|.. SqlAlchemyOrderRepository
 ```
 <!-- pycraft:end class-diagram -->
 
@@ -360,7 +362,7 @@ Read access to stored orders.
 | Member | Kind | Signature | What it does |
 |---|---|---|---|
 | `get` | method | `get(order_id: OrderId) -> Order` | Return the order or raise ``OrderNotFoundError``. |
-| `list_all` | method | `list_all() -> Iterator[Order]` | Iterate over all orders. |
+| `list_all` | method | `list_all() -> Iterator[Order]` | Iterate over all orders, oldest first (by ``placed_at``, then ``id``). |
 
 ### `OrderWriter`
 
@@ -462,7 +464,7 @@ amount to `0.00`: customers are never paid to order.
 <!-- pycraft:begin connections -->
 **Depends on:** nothing else in this project
 
-**Used by:** `order_pricing`, `order_pricing.application`, `order_pricing.infrastructure`, `order_pricing.interfaces`, `order_pricing.interfaces.api`, `order_pricing.interfaces.api.routes`
+**Used by:** `order_pricing`, `order_pricing.application`, `order_pricing.infrastructure`, `order_pricing.infrastructure.sql`, `order_pricing.interfaces`, `order_pricing.interfaces.api`, `order_pricing.interfaces.api.routes`
 
 **Third-party libraries:** none
 
@@ -472,6 +474,7 @@ flowchart LR
     order_pricing["order_pricing"] --> order_pricing_domain
     order_pricing_application["order_pricing.application"] --> order_pricing_domain
     order_pricing_infrastructure["order_pricing.infrastructure"] --> order_pricing_domain
+    order_pricing_infrastructure_sql["order_pricing.infrastructure.sql"] --> order_pricing_domain
     order_pricing_interfaces["order_pricing.interfaces"] --> order_pricing_domain
     order_pricing_interfaces_api["order_pricing.interfaces.api"] --> order_pricing_domain
     order_pricing_interfaces_api_routes["order_pricing.interfaces.api.routes"] --> order_pricing_domain

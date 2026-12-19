@@ -28,7 +28,7 @@ class OrderReader(Protocol):
         ...
 
     def list_all(self) -> Iterator[Order]:
-        """Iterate over all orders."""
+        """Iterate over all orders, oldest first (by ``placed_at``, then ``id``)."""
         ...
 
 

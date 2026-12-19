@@ -19,6 +19,10 @@
         "timeout": 30
       },
       {
+        "command": "python3 .cursor/hooks/framework_gate.py --dialect cursor",
+        "timeout": 30
+      },
+      {
         "command": "python3 .cursor/hooks/dependency_gate.py --dialect cursor",
         "timeout": 60
       },

@@ -44,10 +44,11 @@ with a test proving the fix.
 | 3 | tests | Make failing tests pass (fix the code, not the test, unless the test is wrong); raise coverage above the floor | `python-testing`; `debugger` for failures |
 | 4 | untested | Real tests for each listed module (behaviour, not just import) | `python-testing`, `test-engineer` |
 | 5 | ai | Fix each PCA finding: timeout from settings, model id to config, bounded loop, structured outputs, check `stop_reason`, user text out of the system prompt, drop manual retries | `python-llm-apps`, `python-ai-agents`; `ai-architect` to review |
-| 6 | design | Refactor per PCD finding: extract functions/classes, Strategy + registry, inject dependencies, rename vague names | `python-refactor`, `python-production-code`; `python-architect` for layering |
-| 7 | types | Add annotations, replace `Any`/dicts with dataclasses/TypedDicts, fix real type bugs | `python-production-code` |
-| 8 | style | `ruff check --fix`, `ruff format`; docstrings for public API | `python-docs-comments` |
-| 9 | docs | `module_docs.py outline`, then write each package page and the architecture page (overview, flow and scenario diagrams, examples) per PDC finding | `python-module-docs`; `docs-writer` |
+| 6 | frameworks | Fix each PCF finding: typed SQLAlchemy models and `select()`, Alembic instead of `create_all`, `Decimal` money, aware datetimes; Pydantic v2 APIs; LangChain `create_agent` with limits and `on_failure="error"`; checkpointer for `interrupt`; ADK `output_key`, durable sessions, `Workflow` | `python-sqlalchemy`, `python-pydantic`, `python-langchain-langgraph`, `python-google-adk`; `data-architect` for schemas |
+| 7 | design | Refactor per PCD finding: extract functions/classes, Strategy + registry, inject dependencies, rename vague names | `python-refactor`, `python-production-code`; `python-architect` for layering |
+| 8 | types | Add annotations, replace `Any`/dicts with dataclasses/TypedDicts, fix real type bugs | `python-production-code` |
+| 9 | style | `ruff check --fix`, `ruff format`; docstrings for public API | `python-docs-comments` |
+| 10 | docs | `module_docs.py outline`, then write each package page and the architecture page (overview, flow and scenario diagrams, examples) per PDC finding | `python-module-docs`; `docs-writer` |
 
 Rules for every step:
 
