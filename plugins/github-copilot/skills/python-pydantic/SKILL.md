@@ -1,6 +1,6 @@
 ---
 name: python-pydantic
-description: Use Pydantic v2 the production way in Python - where models belong (boundaries, not the domain core), ConfigDict (extra="forbid", frozen, aliases), reusable Annotated types and constraints, field and model validators, serialization (model_dump mode="json", computed_field, field_serializer), discriminated unions, TypeAdapter, from_attributes for ORM rows, pydantic-settings (env prefix, nested settings, SecretStr, frozen), LLM structured-output schemas, performance, testing, and v1 to v2 migration. Use when writing or reviewing Pydantic models, request/response schemas, settings, or structured LLM outputs, or fixing PCF2xx findings.
+description: Use Pydantic v2 well - boundary models, ConfigDict, Annotated types, validators, serialization, settings. Use for Pydantic models, API schemas, settings, LLM outputs or PCF2xx.
 ---
 
 # Pydantic v2

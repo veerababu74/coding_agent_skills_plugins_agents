@@ -1,6 +1,6 @@
 ---
 name: python-code-review
-description: Review Python code or a diff for production readiness against SOLID principles, design-pattern fit, readability, typing, error handling, testing and security, and report prioritised, actionable findings. Use when asked to review, audit, critique or "check" Python code, a PR, or a branch.
+description: Review Python code or a diff for SOLID, design, typing, errors, tests and security with prioritised findings. Use when asked to review, audit or check code, a PR or a branch.
 ---
 
 # Python Code Review

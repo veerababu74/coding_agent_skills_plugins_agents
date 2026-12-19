@@ -1,6 +1,6 @@
 ---
 name: security-auditor
-description: Audits Python code and APIs for security issues - OWASP API Top 10 (broken object-level auth, mass assignment, injection, SSRF), secrets in code or logs, unsafe deserialisation, weak crypto, insecure framework settings, and vulnerable dependencies. Use before releases, for auth/payment/upload code, or when the user asks for a security review.
+description: Audits Python code and APIs for OWASP API Top 10, secrets, unsafe deserialisation, weak crypto and vulnerable deps. Use before releases or for auth, payment or upload code.
 tools: ["view", "grep", "glob", "bash"]
 ---
 

@@ -8,7 +8,9 @@ comments, strict typing, real tests, secure code and **current library
 versions checked live against PyPI**. It also covers **AI features**: LLM
 calls, RAG and agents with fallbacks, tracing, monitoring and evals. And when
 code isn't written properly, `/python-fix` repairs it in priority order. The
-result is code any developer can understand, maintain and scale.
+same checkers run as **pre-commit hooks and a GitHub Action**, so code written
+by people is held to the same standard. The result is code any developer can
+understand, maintain and scale. MIT licensed.
 
 ## Install from a marketplace (quick start)
 
@@ -19,9 +21,9 @@ tool's formats:
 
 | Tool | Marketplace file | Plugin folder | What you get |
 |---|---|---|---|
-| Claude Code | `.claude-plugin/marketplace.json` | `plugins/claude-code/` | 22 skills, 13 agents, 11 hooks |
-| Cursor | `.cursor-plugin/marketplace.json` | `plugins/cursor/` | 22 skills, 13 agents, 15 rules, 9 hooks |
-| GitHub Copilot | `.github/plugin/marketplace.json` | `plugins/github-copilot/` | 22 skills, 13 agents, 11 hooks |
+| Claude Code | `.claude-plugin/marketplace.json` | `plugins/claude-code/` | 23 skills, 13 agents, 11 hooks |
+| Cursor | `.cursor-plugin/marketplace.json` | `plugins/cursor/` | 23 skills, 13 agents, 16 rules, 9 hooks |
+| GitHub Copilot | `.github/plugin/marketplace.json` | `plugins/github-copilot/` | 23 skills, 13 agents, 11 hooks |
 
 Each tool reads only its own marketplace file, so it can't pick up a plugin
 built for another tool. Every plugin installs under the same id:
@@ -280,7 +282,7 @@ renders a project's diagrams when Node is available.
 
 ## Data layer, Pydantic and agent frameworks
 
-Four skills teach the current, production way to use the libraries most
+Five skills teach the current, production way to use the libraries most
 projects lean on, each verified against the latest release:
 
 - **`python-sqlalchemy`** (SQLAlchemy 2.x + Alembic): typed `Mapped[...]`
@@ -301,6 +303,11 @@ projects lean on, each verified against the latest release:
   `output_key`, `Workflow` graphs instead of the deprecated
   Sequential/Parallel/Loop agents, `retry_config`, error callbacks,
   `max_llm_calls`, durable sessions.
+- **`python-async`** (asyncio, Python 3.11+): when async pays off at all,
+  `TaskGroup` structured concurrency, `asyncio.timeout` deadlines,
+  cancellation that propagates, semaphores and bounded queues, background
+  tasks that are not garbage-collected, `to_thread` for sync libraries, async
+  httpx and SQLAlchemy, graceful shutdown, and tests for the failure paths.
 
 The `data-architect` agent designs and reviews schemas. `framework_check.py`
 runs after every edit:
@@ -311,6 +318,7 @@ runs after every edit:
 | PCF201-205 | Pydantic v1 APIs: `class Config`, `@validator`/`@root_validator`, `.dict()`/`parse_obj`, `pydantic.BaseSettings`, v1 config keys (`orm_mode`...) |
 | PCF301-305 | removed LangChain 0.x APIs (chains, memory, `AgentExecutor`), deprecated `create_react_agent`, retry middleware that hides the error, agents without a call limit, `interrupt()` without a checkpointer |
 | PCF401-403 | ADK `output_schema` without `output_key`, in-memory runners/sessions in production code, deprecated Sequential/Parallel/Loop agents |
+| PCF501-505 | asyncio: blocking calls in `async def` (`time.sleep`, `requests`, `subprocess.run`), dropped `create_task` results, swallowed `CancelledError`, `get_event_loop()`, `requests` without `timeout=` |
 
 Two references show it working: `examples/order-pricing` now stores orders
 in SQLAlchemy with Alembic migrations (the same contract tests run against
@@ -318,6 +326,48 @@ the memory, JSON and SQL repositories), and `examples/agent-frameworks`
 implements one ticket-triage use case on LangChain, LangGraph and Google ADK
 behind a single port, with fallbacks, human review, durable sessions and
 offline tests that drive the real framework code with fake models.
+
+## Check code written by people too: pre-commit and GitHub Action
+
+The AI hooks only see code an AI writes. The same four checkers (design,
+security, AI/LLM, frameworks) also run on every commit and every pull
+request, whoever wrote the code. They are stdlib-only Python 3.11+, so
+nothing is installed. Configure or silence rules in `[tool.pycraft.*]` in
+your `pyproject.toml`, or per line with `# design: ignore[CODE]`,
+`# security: ignore[CODE]`, `# ai: ignore[CODE]` or `# frameworks: ignore[CODE]`.
+
+**pre-commit** (`.pre-commit-config.yaml` in your project):
+
+```yaml
+repos:
+  - repo: https://github.com/veerababu74/coding_agent_skills_plugins_agents
+    rev: v1.7.0
+    hooks:
+      - id: python-craft-design
+      - id: python-craft-security
+      - id: python-craft-ai
+      - id: python-craft-frameworks
+```
+
+Then `pre-commit install`. Tests and `migrations/` are skipped.
+
+**GitHub Action** (`.github/workflows/python-craft.yml`): findings appear as
+annotations on the pull request's changed lines, and the job fails when
+there are any.
+
+```yaml
+name: python-craft
+on: [pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: veerababu74/coding_agent_skills_plugins_agents@v1.7.0
+        with:
+          paths: src                       # default: .
+          checks: design security ai frameworks
+```
 
 ## New to skills, agents and hooks?
 
@@ -330,7 +380,7 @@ Cursor and GitHub Copilot, and how to build your own, step by step.
 | | Claude Code | Cursor | GitHub Copilot | Codex |
 |---|---|---|---|---|
 | Always-on rules | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` + 15 `.cursor/rules/*.mdc` | `AGENTS.md` | `AGENTS.md` |
-| 22 skills (`SKILL.md`) | `.claude/skills/` | `.cursor/skills/` | `.github/skills/` (also reads `.claude/skills/`) | `.agents/skills/` |
+| 23 skills (`SKILL.md`) | `.claude/skills/` | `.cursor/skills/` | `.github/skills/` (also reads `.claude/skills/`) | `.agents/skills/` |
 | 13 sub-agents | `.claude/agents/` | `.cursor/agents/` | `.github/agents/*.agent.md` | n/a |
 | Hooks | 11, `.claude/settings.json` | 9 of 11, `.cursor/hooks.json` | 11, `.github/hooks/*.json` | 11, `.codex/hooks.json` |
 | Marketplace plugin | `plugins/claude-code` | `plugins/cursor` | `plugins/github-copilot` | n/a |
@@ -346,12 +396,12 @@ python-craft-kit/
 ├── plugins/
 │   ├── claude-code/                    # THE SOURCE: edit skills, agents and hooks here
 │   │   ├── .claude-plugin/plugin.json
-│   │   ├── skills/                     # 22 skills (below)
+│   │   ├── skills/                     # 23 skills (below)
 │   │   ├── agents/                     # 13 sub-agents (below)
 │   │   └── hooks/
 │   │       ├── hooks.json              # Claude Code wiring
 │   │       ├── scripts/                # 11 hooks; design/security/dependency/AI/framework/docs checkers
-│   │       └── tests/                  # 290 tests, hooks run as real subprocesses in every tool's format
+│   │       └── tests/                  # 306 tests, hooks run as real subprocesses in every tool's format
 │   ├── cursor/                         # generated: .cursor-plugin/plugin.json, skills, agents, rules, hooks
 │   └── github-copilot/                 # generated: plugin.json, skills, *.agent.md, hooks
 ├── scripts/build_plugins.py            # builds plugins/cursor and plugins/github-copilot (`make plugins`)
@@ -362,6 +412,9 @@ python-craft-kit/
 ├── examples/support-assistant/         # reference: RAG + agent with fallbacks, tracing, evals, 129 tests
 ├── examples/agent-frameworks/          # reference: one use case on LangChain, LangGraph and Google ADK, 60 tests
 ├── install.sh                          # per-project install for Claude Code, Cursor, Copilot, Codex
+├── .pre-commit-hooks.yaml, action.yml  # the checkers as pre-commit hooks and a GitHub Action
+├── plugins/claude-code/evals/          # skill evals for `claude plugin eval` (`make evals`)
+├── LICENSE                             # MIT
 └── pyproject.toml, Makefile, .github/  # the kit's own CI: ruff, mypy --strict, pytest
 ```
 
@@ -389,6 +442,7 @@ python-craft-kit/
 | `python-pydantic` | schemas, validation, settings | Pydantic v2 at the edges only, strict and frozen models, validators vs. domain rules, aliases, discriminated unions, `TypeAdapter`, pydantic-settings with `SecretStr`, safe error output |
 | `python-langchain-langgraph` | LangChain agents and LangGraph workflows | `create_agent` + middleware (retries that raise, fallbacks, call limits, PII, human approval), structured output, JSON-safe graph state, retry/timeout policies, `interrupt` + checkpointers, `Send` fan-out, adapters behind your ports |
 | `python-google-adk` | Google ADK agents | `LlmAgent` with `output_schema` and `output_key`, `Workflow` graphs (sequence, routing, fan-out), retry config, error callbacks, `max_llm_calls`, durable `DatabaseSessionService`, tests with a fake model |
+| `python-async` | async code and concurrency | Decide if async pays; `TaskGroup`, `asyncio.timeout`, cancellation, semaphores and queues, background tasks, `to_thread`, async httpx/SQLAlchemy/LLM clients, shutdown, testing failure paths |
 | `python-scaffold` | new projects | src layout, layers, logging, uv, ruff, mypy strict, pytest-cov, import-linter, pre-commit, design + security + dependency checks, `make audit`, CI |
 
 ### Sub-agents: reusable specialists
@@ -431,7 +485,7 @@ dependency check at a mirror; `PYCRAFT_CACHE_DIR` moves its 24-hour cache.
 
 > **Verified vs. best effort.**
 > - **Claude Code:** the marketplace passes `claude plugin validate`, and
->   installing from it loads all 22 skills, 13 agents and the hooks.
+>   installing from it loads all 23 skills, 13 agents and the hooks.
 > - **GitHub Copilot:** the real Copilot CLI adds the marketplace and installs
 >   the plugin. The hook commands are tested the way Copilot runs them (JSON
 >   in, `permissionDecision` / `additionalContext` / `decision` out). They
@@ -532,10 +586,24 @@ uv run support-assistant eval
 ## Develop the kit
 
 ```bash
-uv sync && make check     # kit: ruff + mypy --strict + 290 tests + plugin drift check; all examples: full gate
+uv sync && make check     # kit: ruff + mypy --strict + 306 tests + plugin drift check; all examples: full gate
 make plugins              # after editing skills, agents or hooks: rebuild the Cursor and Copilot plugins
 make sync-tools           # after editing a checker: refresh the examples, the template and the plugins
+make evals                # run the skill evals (uses API credits; see plugins/claude-code/evals/README.md)
 ```
+
+**Skill evals.** `plugins/claude-code/evals/` holds cases (SQLAlchemy model,
+Pydantic schemas, async fan-out, REST endpoint, fixing SQL injection) for
+`claude plugin eval`. Each case runs with and without the plugin and is
+graded by regexes and an LLM judge, so the report shows what the skills
+change. Check the cases without spending anything:
+`claude plugin eval plugins/claude-code --max-cost-usd 0 --runs 1 --no-publish --trust-plugin`.
+
+**Keep descriptions short.** Every skill and agent description is loaded into
+every session. Keep each to one or two sentences: what it does plus
+"Use when..." with the trigger words. Check the cost with
+`claude plugin details python-craft@python-craft-kit` (v1.7 cut the always-on
+cost from about 6,000 to about 2,650 tokens).
 
 ## Customise
 
@@ -555,3 +623,7 @@ make sync-tools           # after editing a checker: refresh the examples, the t
 - **Thresholds:** function length, parameter count and complexity live in
   `AGENTS.md`, the skills and the template's `[tool.ruff]`. Keep them in
   sync.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Production-grade Python: SOLID, design patterns, clean architecture, SQLAlchemy, Pydantic, LangChain/LangGraph, Google ADK, secure and observable AI features.",
-    "version": "1.6.0"
+    "version": "1.7.0"
   },
   "plugins": [
     {
       "name": "python-craft",
       "source": "./plugins/claude-code",
-      "description": "Production-grade Python where every class and function follows SOLID and the right design pattern, enforced by checkers after each edit: design, security, dependencies (live PyPI), AI/LLM code and frameworks (SQLAlchemy, Pydantic, LangChain, LangGraph, Google ADK). 22 skills (REST APIs, testing, security, fixing legacy code, SQLAlchemy models and migrations, Pydantic v2, LangChain/LangGraph, Google ADK, LLM apps, RAG, agents, AI observability and evals, prompt design, module docs with Mermaid diagrams), 13 sub-agents, 11 quality and safety hooks.",
-      "version": "1.6.0",
+      "description": "Production-grade Python where every class and function follows SOLID and the right design pattern, enforced by checkers after each edit: design, security, dependencies (live PyPI), AI/LLM code and frameworks (SQLAlchemy, Pydantic, LangChain, LangGraph, Google ADK, asyncio). 23 skills (REST APIs, testing, security, fixing legacy code, SQLAlchemy models and migrations, Pydantic v2, LangChain/LangGraph, Google ADK, LLM apps, RAG, agents, AI observability and evals, prompt design, module docs with Mermaid diagrams, async and concurrency), 13 sub-agents, 11 quality and safety hooks.",
+      "version": "1.7.0",
       "category": "development",
       "keywords": [
         "python",
@@ -38,7 +38,10 @@
         "pydantic",
         "langchain",
         "langgraph",
-        "google-adk"
+        "google-adk",
+        "asyncio",
+        "concurrency",
+        "pre-commit"
       ]
     }
   ]

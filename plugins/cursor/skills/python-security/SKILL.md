@@ -1,6 +1,6 @@
 ---
 name: python-security
-description: Write and fix secure Python code and REST APIs - authentication and authorization, input validation, SQL/command/template injection, password hashing, JWT, CORS/CSRF, secrets handling, safe logging, SSRF, file uploads, and secure FastAPI/Flask/Django settings - following OWASP API Security Top 10. Use when writing or changing auth, user input handling, database queries, file or network access, crypto, configuration, or when fixing findings from security_check (PCS codes), ruff S rules, or a security review.
+description: Write secure Python and APIs - auth, input validation, injection, secrets, JWT, SSRF, uploads, OWASP API Top 10. Use for auth, user input, queries, files, crypto, config or PCS findings.
 ---
 
 # Secure Python by Default

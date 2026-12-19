@@ -1,13 +1,14 @@
 {
   "name": "python-craft",
   "displayName": "Python Craft",
-  "version": "1.6.0",
-  "description": "Production-grade Python for Cursor: SOLID, design patterns, REST APIs, SQLAlchemy, Pydantic, LangChain/LangGraph, Google ADK, testing, security and AI features. 22 skills, 13 agents, 15 rules and 9 hooks that check every edit.",
+  "version": "1.7.0",
+  "description": "Production-grade Python for Cursor: SOLID, design patterns, REST APIs, SQLAlchemy, Pydantic, LangChain/LangGraph, Google ADK, testing, security and AI features. 23 skills, 13 agents, 16 rules and 9 hooks that check every edit.",
   "author": {
     "name": "python-craft-kit maintainers"
   },
   "homepage": "https://github.com/veerababu74/coding_agent_skills_plugins_agents",
   "repository": "https://github.com/veerababu74/coding_agent_skills_plugins_agents",
+  "license": "MIT",
   "keywords": [
     "python",
     "solid",
@@ -32,7 +33,10 @@
     "pydantic",
     "langchain",
     "langgraph",
-    "google-adk"
+    "google-adk",
+    "asyncio",
+    "concurrency",
+    "pre-commit"
   ],
   "category": "developer-tools",
   "skills": "./skills/",

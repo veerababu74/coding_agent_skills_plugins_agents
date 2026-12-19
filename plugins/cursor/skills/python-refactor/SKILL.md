@@ -1,6 +1,6 @@
 ---
 name: python-refactor
-description: Safely refactor existing Python code toward SOLID, clean layering and appropriate design patterns in small, behaviour-preserving, test-protected steps. Use when asked to refactor, clean up, restructure, decouple, untangle legacy code, remove duplication, or make Python code more maintainable or testable.
+description: Refactor Python toward SOLID and clean layers in small behaviour-preserving, test-protected steps. Use when asked to refactor, decouple, untangle legacy code or remove duplication.
 ---
 
 # Safe Python Refactoring

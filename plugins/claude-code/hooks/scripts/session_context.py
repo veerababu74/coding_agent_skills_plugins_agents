@@ -32,6 +32,10 @@ FRAMEWORK_HINTS: dict[str, str] = {
     "langchain": "LangChain -> python-langchain-langgraph skill (create_agent + middleware)",
     "langgraph": "LangGraph -> python-langchain-langgraph skill (state, retries, interrupts)",
     "google-adk": "Google ADK -> python-google-adk skill (output_key, Workflow, sessions)",
+    "httpx": "httpx -> python-async skill (shared AsyncClient, timeouts, bounded fan-out)",
+    "aiohttp": "aiohttp -> python-async skill (TaskGroup, timeouts, cancellation)",
+    "asyncpg": "asyncpg -> python-async + python-sqlalchemy skills (AsyncSession per task)",
+    "anyio": "anyio -> python-async skill (structured concurrency, cancellation)",
 }
 AI_LIBRARIES = (
     "anthropic", "openai", "langchain", "langchain-core", "langgraph", "llama-index",
@@ -94,7 +98,7 @@ def main() -> None:
             "python-code-review, python-refactor, python-fix, python-scaffold, "
             "python-llm-apps, python-rag, python-ai-agents, python-ai-observability, "
             "python-ai-evals, python-prompt-design, python-module-docs, python-sqlalchemy, "
-            "python-pydantic, python-langchain-langgraph, python-google-adk."
+            "python-pydantic, python-langchain-langgraph, python-google-adk, python-async."
         ),
         (
             "- Document every package you add or change: "

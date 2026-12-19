@@ -1,6 +1,6 @@
 ---
 name: eval-engineer
-description: Builds and runs evaluations for LLM, RAG and agent features in Python - golden JSONL datasets (in-scope, out-of-scope, adversarial, regression cases), deterministic graders, calibrated LLM judges, RAG metrics (recall@k, grounded citations, declining correctly), agent trajectory checks, CI pass-rate gates, and before/after comparisons for prompt or model changes. Use when changing a prompt, model or retrieval setting, when adding an AI quality gate to CI, or when asked whether an AI feature got better or worse.
+description: Builds and runs evals for LLM, RAG and agent features - datasets, graders, judges, CI gates, before/after. Use when changing a prompt, model or retrieval, or adding an AI quality gate.
 tools: ["view", "grep", "glob", "bash", "edit", "create"]
 ---
 

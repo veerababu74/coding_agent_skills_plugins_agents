@@ -1,0 +1,42 @@
+# pre-commit hooks for code written by people (or any tool), not just AI assistants.
+# Use from another repository's .pre-commit-config.yaml:
+#
+#   repos:
+#     - repo: https://github.com/veerababu74/coding_agent_skills_plugins_agents
+#       rev: v1.7.0
+#       hooks:
+#         - id: python-craft-design
+#         - id: python-craft-security
+#         - id: python-craft-ai
+#         - id: python-craft-frameworks
+#
+# Each checker is stdlib-only Python 3.11+, so no environment is built.
+# Configure or silence rules in [tool.pycraft.*] in your pyproject.toml.
+- id: python-craft-design
+  name: python-craft design check (SOLID, layering, size)
+  description: Per-class and per-function design rules (PCD codes).
+  entry: plugins/claude-code/hooks/scripts/design_check.py
+  language: script
+  types: [python]
+  exclude: &skip '(^|/)(tests?|migrations)/|(^|/)(test_[^/]*|[^/]*_test|conftest)\.py$'
+- id: python-craft-security
+  name: python-craft security check
+  description: Injection, secrets, unsafe deserialisation, weak crypto, insecure settings (PCS codes).
+  entry: plugins/claude-code/hooks/scripts/security_check.py
+  language: script
+  types: [python]
+  exclude: *skip
+- id: python-craft-ai
+  name: python-craft AI/LLM check
+  description: LLM calls without timeouts, fallbacks, limits or validation (PCA codes).
+  entry: plugins/claude-code/hooks/scripts/ai_check.py
+  language: script
+  types: [python]
+  exclude: *skip
+- id: python-craft-frameworks
+  name: python-craft framework check
+  description: SQLAlchemy, Pydantic, LangChain, LangGraph, ADK and asyncio mistakes (PCF codes).
+  entry: plugins/claude-code/hooks/scripts/framework_check.py
+  language: script
+  types: [python]
+  exclude: *skip

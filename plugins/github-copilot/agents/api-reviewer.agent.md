@@ -1,6 +1,6 @@
 ---
 name: api-reviewer
-description: Reviews REST API code (FastAPI, Flask, Django/DRF) for HTTP semantics, schema and validation quality, error handling (problem details), auth and object-level authorisation, pagination, logging, OpenAPI docs, thin-endpoint layering and test coverage. Use proactively after endpoints, routers, views or serializers are added or changed.
+description: Reviews REST API code for HTTP semantics, validation, errors, auth, pagination, docs and layering. Use proactively after endpoints, routers, views or serializers change.
 tools: ["view", "grep", "glob", "bash"]
 ---
 

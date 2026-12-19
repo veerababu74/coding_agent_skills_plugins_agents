@@ -1,6 +1,6 @@
 ---
 name: python-architect
-description: Designs the structure of a Python feature or system BEFORE code is written - layers, modules, Protocols, data flow and which design patterns (if any) fit. Use proactively for any new feature touching more than one module, for new services, or when the user asks "how should I structure/design this?".
+description: Designs a feature's structure before code - layers, modules, Protocols, data flow, fitting patterns. Use proactively for features touching several modules or new services.
 tools: Read, Grep, Glob
 readonly: true
 model: inherit

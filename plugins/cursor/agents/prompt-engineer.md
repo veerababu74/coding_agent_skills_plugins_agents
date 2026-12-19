@@ -1,6 +1,6 @@
 ---
 name: prompt-engineer
-description: Turns requirements into production prompts for LLM features - writes the requirements brief, the system prompt, user-message template, tool descriptions and output schema, varied examples and the eval cases that prove the prompt works - then versions it and iterates against evals. Use when asked to write, generate, improve or debug a prompt, system prompt, agent instructions or LLM-judge rubric, or when an LLM feature answers wrongly, inconsistently or in the wrong format.
+description: Turns requirements into production prompts with schemas, examples and eval cases, then iterates. Use to write, improve or debug a prompt, or when an LLM answers wrongly.
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: inherit
 ---

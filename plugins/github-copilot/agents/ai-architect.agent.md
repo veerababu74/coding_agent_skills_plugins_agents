@@ -1,6 +1,6 @@
 ---
 name: ai-architect
-description: Designs and reviews LLM, RAG and agent features in Python for production - picks the simplest tier (single call, workflow, agent), the ChatModel port and adapter stack, fallback chain, circuit breakers and graceful degradation, retrieval design, agent limits and tool safety, tracing, cost budgets, and an eval plan; also judges when an AI framework (LangChain, LangGraph, Google ADK, LlamaIndex, Pydantic AI, DSPy) is worth adopting. Use before building an AI feature, when choosing a framework or provider, or to review existing LLM code for reliability.
+description: Designs and reviews LLM, RAG and agent features - simplest tier, fallbacks, retrieval, limits, tracing, evals, framework choice. Use before building an AI feature or to review LLM code.
 tools: ["view", "grep", "glob", "bash"]
 ---
 

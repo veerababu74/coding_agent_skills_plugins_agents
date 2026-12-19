@@ -1,6 +1,6 @@
 ---
 name: python-langchain-langgraph
-description: Build production LangChain 1.x agents and LangGraph 1.x workflows in Python - choosing raw SDK vs LangChain vs LangGraph, init_chat_model with config-driven model ids, create_agent with tools over ports, ToolStrategy structured output, middleware (PII redaction, retry with on_failure="error", model fallback, model and tool call limits, human-in-the-loop, summarization), StateGraph with JSON-safe state, RetryPolicy and TimeoutPolicy, checkpointers (InMemorySaver in tests, Postgres in production), interrupt and Command(resume), Send fan-out, Runtime context, tracing metadata, offline tests with fake chat models, and removed 0.x APIs. Use when writing or reviewing LangChain or LangGraph code, migrating from LLMChain/AgentExecutor/create_react_agent, or fixing PCF3xx findings.
+description: Build LangChain 1.x agents and LangGraph 1.x workflows - create_agent, middleware, StateGraph, checkpointers, interrupts. Use for LangChain/LangGraph code, 0.x migrations or PCF3xx.
 ---
 
 # LangChain and LangGraph, the production way

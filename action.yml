@@ -1,0 +1,48 @@
+name: python-craft checks
+description: >-
+  Check Python code for SOLID/design, security, AI/LLM and framework (SQLAlchemy, Pydantic,
+  LangChain, LangGraph, ADK, asyncio) problems, with inline annotations on pull requests.
+author: python-craft-kit maintainers
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  paths:
+    description: Space-separated files or directories to check.
+    required: false
+    default: "."
+  checks:
+    description: "Space-separated checks to run: design security ai frameworks."
+    required: false
+    default: "design security ai frameworks"
+  python-version:
+    description: Python version to install (3.11+). Leave empty to use the runner's python3.
+    required: false
+    default: "3.12"
+runs:
+  using: composite
+  steps:
+    - if: inputs.python-version != ''
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Run python-craft checks
+      shell: bash
+      env:
+        CHECKS: ${{ inputs.checks }}
+        CHECK_PATHS: ${{ inputs.paths }}
+        SCRIPTS: ${{ github.action_path }}/plugins/claude-code/hooks/scripts
+      run: |
+        status=0
+        read -r -a paths <<< "$CHECK_PATHS"
+        for check in $CHECKS; do
+          case "$check" in
+            design|security|ai) script="${check}_check.py" ;;
+            frameworks) script="framework_check.py" ;;
+            *) echo "::error::Unknown check '$check' (use design, security, ai, frameworks)"; exit 2 ;;
+          esac
+          echo "::group::python-craft $check check"
+          python3 "$SCRIPTS/$script" --format github "${paths[@]}" || status=1
+          echo "::endgroup::"
+        done
+        exit "$status"

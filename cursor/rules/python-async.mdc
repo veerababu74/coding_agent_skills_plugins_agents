@@ -1,0 +1,19 @@
+---
+description: asyncio and concurrency - TaskGroup, timeouts, cancellation, no blocking calls in async code, bounded fan-out
+globs: **/*.py
+alwaysApply: false
+---
+
+# Python async and concurrency (full guide: python-async skill)
+
+- Use async only for concurrent I/O (HTTP, databases, LLM APIs). CPU-heavy work goes to a process pool or job queue; a few calls stay plain sync code.
+- One style per call path. `asyncio.run(main())` once at the entry point, or let the framework (FastAPI, Starlette) own the loop. Inside coroutines use `asyncio.get_running_loop()`, never `asyncio.get_event_loop()` (PCF504).
+- Never block the loop: no `time.sleep`, `requests`, sync `httpx`, `subprocess.run`, `os.system` or sync DB drivers in `async def` (PCF501). Use `asyncio.sleep`, `httpx.AsyncClient`, `asyncio.create_subprocess_exec`, async drivers, or `await asyncio.to_thread(func, ...)`.
+- Concurrent work runs in `async with asyncio.TaskGroup() as tg:`. Never drop the task returned by `asyncio.create_task` (PCF502); long-lived background tasks are kept in a set and removed in a done callback.
+- Every network await has a deadline: `async with asyncio.timeout(s):`, client timeouts, `timeout=(connect, read)` on every `requests` call (PCF505).
+- Catch `asyncio.CancelledError` only to clean up, then bare `raise` (PCF503); prefer `try/finally`. `except Exception` already lets cancellation through.
+- Bound fan-out with `asyncio.Semaphore(n)` or workers reading an `asyncio.Queue(maxsize=...)`; size it to the provider's rate limit.
+- Partial results: catch errors inside each task and return a result object, rather than `gather(..., return_exceptions=True)` with an unchecked list.
+- One `httpx.AsyncClient` / async engine per process, created and closed in the app lifespan; one `AsyncSession` per request or task, eager-load relationships (`selectinload`).
+- FastAPI: `async def` endpoints only await async I/O; use plain `def` endpoints for sync libraries.
+- Test with `pytest-asyncio` or anyio: timeouts fire, cancellation runs cleanup, one failure cancels siblings, the semaphore caps concurrency. `httpx.MockTransport` for HTTP; `PYTHONASYNCIODEBUG=1` in CI.

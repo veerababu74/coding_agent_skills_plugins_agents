@@ -1,6 +1,6 @@
 ---
 name: python-google-adk
-description: Build production Google ADK (Agent Development Kit) 2.x agents in Python - LlmAgent with output_schema and output_key, instructions with state templating, plain-function tools, callbacks as guardrails (before_model, before_tool, on_model_error), retry_config and timeout, RunConfig max_llm_calls limits, Workflow graphs (sequence, routes, fan-out and join) instead of the deprecated SequentialAgent/ParallelAgent/LoopAgent, multi-agent transfer and AgentTool, Runner and session services (in-memory for tests, database or Vertex AI in production), session state scopes, other models through LiteLlm, offline tests with a fake BaseLlm, and keeping ADK behind a port. Use when writing or reviewing google-adk code, or fixing PCF4xx findings.
+description: Build Google ADK 2.x agents - LlmAgent, tools, callbacks, Workflow graphs, Runner and sessions, offline tests. Use when writing or reviewing google-adk code or fixing PCF4xx.
 ---
 
 # Google ADK, the production way

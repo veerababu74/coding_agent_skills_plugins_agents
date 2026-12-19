@@ -1,6 +1,6 @@
 ---
 name: docs-writer
-description: Documents Python code without changing behaviour - Google-style docstrings, why-comments, OpenAPI endpoint docs, and module pages (docs/modules/<package>.md) explaining what each package contains, how it works and connects, with examples and Mermaid class, flow, sequence-per-scenario and state diagrams, plus docs/architecture.md. Use when asked to document, explain or diagram code, after building a module or application, before handing code to other developers, or when ruff D-rules or PDC docs checks fail.
+description: Documents Python code without changing behaviour - docstrings, API docs, module pages with Mermaid diagrams. Use when asked to document or diagram code, or after building a module.
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: inherit
 ---

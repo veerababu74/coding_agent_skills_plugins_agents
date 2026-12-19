@@ -1,6 +1,6 @@
 ---
 name: debugger
-description: Systematically finds the root cause of Python bugs, failing tests, exceptions and production errors (including from JSON logs and request IDs), then proposes or applies a minimal fix with a regression test. Use when something is broken, a test fails, or the user pastes a traceback or log lines.
+description: Finds the root cause of bugs, failing tests and production errors, then applies a minimal fix with a regression test. Use when something is broken or a traceback is pasted.
 tools: ["view", "grep", "glob", "bash", "edit", "create"]
 ---
 

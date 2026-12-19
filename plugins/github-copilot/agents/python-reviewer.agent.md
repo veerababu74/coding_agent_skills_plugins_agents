@@ -1,6 +1,6 @@
 ---
 name: python-reviewer
-description: Independent senior reviewer for Python changes. Checks correctness, security, SOLID, design-pattern fit, typing, error handling and tests, then returns prioritised findings with concrete fixes. Use proactively after writing or modifying significant Python code, and before commits or PRs.
+description: Independent senior reviewer for Python changes - correctness, security, SOLID, typing, tests. Use proactively after significant changes and before commits or PRs.
 tools: ["view", "grep", "glob", "bash"]
 ---
 

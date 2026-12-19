@@ -239,7 +239,7 @@ people can install everything with one command.
 ```
 plugins/claude-code/
 ├── .claude-plugin/plugin.json    # name, version, description
-├── skills/                       # 22 skills
+├── skills/                       # 23 skills
 ├── agents/                       # 13 agents
 └── hooks/hooks.json + scripts/   # 11 hooks
 ```
@@ -368,7 +368,7 @@ Notice who does what:
 
 ## Part 4: What is inside this kit
 
-**22 skills**
+**23 skills**
 
 | Area | Skills |
 |---|---|
@@ -379,6 +379,7 @@ Notice who does what:
 | Docs and logs | `python-logging`, `python-docs-comments`, `python-module-docs` (Mermaid diagrams) |
 | AI features | `python-llm-apps`, `python-rag`, `python-ai-agents`, `python-ai-observability`, `python-ai-evals`, `python-prompt-design` |
 | AI frameworks | `python-langchain-langgraph`, `python-google-adk` |
+| Concurrency | `python-async` (asyncio, TaskGroup, timeouts, cancellation) |
 | New projects | `python-scaffold` |
 
 **13 agents**
@@ -405,7 +406,7 @@ Notice who does what:
 | `security_check.py` | PCS | injection, weak crypto, secrets in code, unsafe deserialisation |
 | `dependency_check.py` | PCV | missing or outdated version floors, known vulnerabilities |
 | `ai_check.py` | PCA | LLM calls without timeouts, unbounded agent loops, prompt injection |
-| `framework_check.py` | PCF | old SQLAlchemy, Pydantic v1, removed LangChain APIs, risky ADK setups |
+| `framework_check.py` | PCF | old SQLAlchemy, Pydantic v1, removed LangChain APIs, risky ADK setups, asyncio mistakes |
 | `module_docs.py` | PDC | missing or out-of-date module docs and diagrams |
 
 ---
@@ -453,7 +454,7 @@ This creates:
 | Path | Contains |
 |---|---|
 | `CLAUDE.md` + `AGENTS.md` | the always-on rules |
-| `.claude/skills/` | the 22 skills |
+| `.claude/skills/` | the 23 skills |
 | `.claude/agents/` | the 13 agents |
 | `.claude/hooks/` + `.claude/settings.json` | the hook scripts and the wiring that tells Claude Code when to run them |
 
@@ -503,8 +504,8 @@ This creates:
 | Path | Contains |
 |---|---|
 | `AGENTS.md` | the always-on rules (Cursor reads it automatically) |
-| `.cursor/rules/*.mdc` | 15 focused rules; e.g. `python-data.mdc` applies to `**/*.py` |
-| `.cursor/skills/` | the 22 skills |
+| `.cursor/rules/*.mdc` | 16 focused rules; e.g. `python-data.mdc` applies to `**/*.py` |
+| `.cursor/skills/` | the 23 skills |
 | `.cursor/agents/` | the 13 agents |
 | `.cursor/hooks/` + `.cursor/hooks.json` | 9 of the 11 hooks |
 
@@ -551,7 +552,7 @@ This creates:
 | Path | Contains |
 |---|---|
 | `AGENTS.md` | the always-on rules (Copilot reads it automatically) |
-| `.github/skills/` | the 22 skills |
+| `.github/skills/` | the 23 skills |
 | `.github/agents/*.agent.md` | the 13 agents, with Copilot tool names |
 | `.github/hooks/python-craft/` + `.github/hooks/python-craft.json` | the 11 hooks |
 
@@ -563,6 +564,54 @@ from the repository, since it doesn't install plugins.
 - The hooks are `bash` commands. On Windows, use WSL.
 - Copilot CLI also reads `.claude/settings.json`. If a repository has both the
   Claude Code and Copilot hooks, Copilot CLI runs both sets.
+
+### 5.4 Checking code that people write: pre-commit and GitHub Action
+
+Hooks only run when an AI tool edits a file. A developer typing code by hand
+never triggers them. To hold everyone to the same standard, run the same
+checkers at two more moments:
+
+- **Before each commit, on the developer's machine** (pre-commit). Add this
+  to `.pre-commit-config.yaml` in your project, then run `pre-commit install`
+  once:
+
+  ```yaml
+  repos:
+    - repo: https://github.com/veerababu74/coding_agent_skills_plugins_agents
+      rev: v1.7.0
+      hooks:
+        - id: python-craft-design
+        - id: python-craft-security
+        - id: python-craft-ai
+        - id: python-craft-frameworks
+  ```
+
+  `git commit` now stops and lists the problems (file, line, code, fix).
+  Fix them, `git add`, commit again.
+
+- **On every pull request** (GitHub Action). Add
+  `.github/workflows/python-craft.yml`:
+
+  ```yaml
+  name: python-craft
+  on: [pull_request]
+  jobs:
+    check:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v7
+        - uses: veerababu74/coding_agent_skills_plugins_agents@v1.7.0
+          with:
+            paths: src
+  ```
+
+  Findings show up as comments on the changed lines, and the check fails
+  until they are fixed, so nothing slips into `main`.
+
+A finding you disagree with can be silenced on its line with a reason, for
+example `# frameworks: ignore[PCF505] internal service, timeout set on the session`,
+or for the whole project in `[tool.pycraft.frameworks] disable = ["PCF505"]`
+in `pyproject.toml`.
 
 ---
 
@@ -1053,6 +1102,7 @@ If it's checkable by a program, make it a hook too.
 | The stop check never ends | It's reporting a real failing test or check. Read the reason, or run `make check` yourself to see it |
 | `ruff`/`mypy`/`pytest` not found | Install them in the project (`uv add --dev ruff mypy pytest`). The hooks use the project's tools |
 | The dependency check is silent | It needs network access to PyPI; offline it stays quiet on purpose |
+| Sessions feel slow or expensive | Every skill and agent `description` is loaded into every session. Keep each one to one or two sentences; check with `claude plugin details python-craft@python-craft-kit` |
 | An agent doesn't appear | Check the file is in `.claude/agents/` with valid frontmatter (`name`, `description`), then restart |
 
 ---

@@ -1,6 +1,6 @@
 ---
 name: python-ai-evals
-description: Evaluate LLM, RAG and agent features in Python so prompt, model and retrieval changes ship only when they are measurably better - golden datasets in JSONL, deterministic graders first, LLM-as-judge with calibration, RAG metrics (recall@k, groundedness, citation accuracy, declining out-of-scope), agent trajectory checks, adversarial and prompt-injection cases, CI regression gates with pass-rate thresholds, offline vs online evaluation, held-out splits, and cost of eval runs. Use when changing a prompt or model, building an eval set, adding a quality gate to CI, or when someone asks "is it better now?".
+description: Evaluate LLM, RAG and agent features with golden datasets, graders, LLM judges and CI gates. Use when changing a prompt, model or retrieval, or asked "is it better now?".
 ---
 
 # Evals: Prove It Is Better

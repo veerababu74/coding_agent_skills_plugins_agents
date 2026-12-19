@@ -1,6 +1,6 @@
 ---
 name: python-logging
-description: Add or fix production logging and observability in Python - structured JSON logs, request/correlation IDs, log levels, secret redaction, exception logging, and integration with FastAPI, Flask, Django, Celery and CLIs. Use when adding logging, replacing print statements, debugging "we can't see what happened in prod", setting up a new service, or reviewing log quality.
+description: Add production logging - structured JSON, request IDs, levels, secret redaction, framework setup. Use when adding logging, replacing print, or when prod behaviour can't be seen.
 ---
 
 # Production Logging

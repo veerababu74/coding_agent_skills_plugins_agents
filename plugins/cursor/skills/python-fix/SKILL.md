@@ -1,6 +1,6 @@
 ---
 name: python-fix
-description: Find and fix everything wrong with existing Python code - security vulnerabilities, outdated or vulnerable dependencies, failing or missing tests, SOLID/design problems, type errors and lint - in a safe, prioritised, test-protected loop driven by the quality report, using the other python-craft skills and agents. Use when asked to fix, clean up, harden, modernise or "make production-ready" existing code, when code "is not written properly", after inheriting or generating code, or when the quality gate reports problems.
+description: Fix existing Python end to end - security, dependencies, tests, design, types, lint - in a safe test-protected loop. Use when asked to fix, clean up, harden or make code production-ready.
 ---
 
 # /python-fix: assess, protect, fix, verify

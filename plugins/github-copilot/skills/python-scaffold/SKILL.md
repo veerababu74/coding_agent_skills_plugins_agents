@@ -1,6 +1,6 @@
 ---
 name: python-scaffold
-description: Scaffold a new production-ready Python project or module with src layout, layered architecture (domain/application/infrastructure/interfaces), composition root, typed settings, uv, ruff, mypy strict, pytest, pre-commit and CI. Use when the user wants to start a new Python project, service, library, CLI or package, or add a new bounded feature module to one.
+description: Scaffold a new Python project or module - src layout, layers, settings, uv, ruff, mypy, pytest, CI. Use when starting a project, service, library, CLI or new feature module.
 ---
 
 # Scaffold a Production Python Project

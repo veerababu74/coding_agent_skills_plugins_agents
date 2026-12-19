@@ -191,6 +191,19 @@ inheritance (max 2 levels). No Singletons, no Service Locator.
 - Test every adapter offline with fake models through the real framework code. Enforced by
   `framework_check.py` (PCF3xx, PCF4xx). Reference: `examples/agent-frameworks`.
 
+## Async and concurrency
+- Async only for concurrent I/O (HTTP, DB, LLM calls); plain sync code otherwise. One style per
+  call path; `asyncio.run(main())` once at the entry point or let the framework own the loop.
+- No blocking calls in `async def` (`time.sleep`, `requests`, `subprocess.run`, sync DB
+  drivers): async clients or `await asyncio.to_thread(...)` (PCF501).
+- Concurrent work in `async with asyncio.TaskGroup()`; never drop the task from
+  `create_task` (PCF502). Bound fan-out with `asyncio.Semaphore` or a sized `asyncio.Queue`.
+- A deadline on every network await (`asyncio.timeout`, client timeouts, `timeout=` on
+  `requests`, PCF505). `CancelledError` is always re-raised; cleanup in `finally` (PCF503).
+- `get_running_loop()` inside coroutines, never `get_event_loop()` (PCF504). Shared clients
+  and engines created in the lifespan; one `AsyncSession` per task.
+- Test timeouts, cancellation and failure paths. Enforced by `framework_check.py` (PCF5xx).
+
 ## Fixing existing code
 Code that isn't written properly is fixed with the `python-fix` workflow: run
 `quality_report.py`, add characterisation tests, fix in order security -> dependencies ->
@@ -205,7 +218,7 @@ patterns, architecture, testing), `python-rest-api` (FastAPI, Flask and Django g
 `python-scaffold`, and for AI features `python-llm-apps`, `python-rag`, `python-ai-agents`,
 `python-ai-observability`, `python-ai-evals` and `python-prompt-design`, for frameworks
 `python-sqlalchemy`, `python-pydantic`, `python-langchain-langgraph` and `python-google-adk`,
-and for documentation `python-module-docs`. Load the relevant one for any substantial task.
+for concurrency `python-async`, and for documentation `python-module-docs`. Load the relevant one for any substantial task.
 
 Sub-agents (where supported): `python-architect` and `api-designer` (design first),
 `test-engineer`, `docs-writer`, `debugger`, `quality-fixer` (fixes existing code end to

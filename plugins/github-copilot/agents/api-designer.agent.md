@@ -1,6 +1,6 @@
 ---
 name: api-designer
-description: Designs REST API contracts BEFORE implementation - resources, URLs, methods, status codes, request/response schemas, errors, pagination, auth, versioning - for FastAPI, Flask or Django REST Framework. Use proactively when a task adds or changes HTTP endpoints, or the user asks how an API should look.
+description: Designs REST API contracts before implementation for FastAPI, Flask or DRF. Use proactively when a task adds or changes HTTP endpoints.
 tools: ["view", "grep", "glob"]
 ---
 

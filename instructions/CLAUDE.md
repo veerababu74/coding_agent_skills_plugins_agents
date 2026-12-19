@@ -18,7 +18,7 @@
   behind a `ChatModel` port (see the `python-llm-apps` and `claude-api` skills).
 - Hooks run automatically. Ruff (incl. security rules), the design check, the security check,
   the AI check (PCA codes), the framework check (PCF codes: SQLAlchemy, Pydantic, LangChain,
-  LangGraph, ADK) and the secret scan check every edit; editing
+  LangGraph, ADK, asyncio) and the secret scan check every edit; editing
   pyproject.toml/requirements triggers a live PyPI version and vulnerability check. Fix what
   they report immediately. Protected files (.env, keys, lock files, committed migrations) and
   destructive shell commands are blocked; choose the safe alternative they suggest. A final

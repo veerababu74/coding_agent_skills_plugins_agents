@@ -11,3 +11,11 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2  # no floating major tag; bump deliberately
       - run: uv sync
       - run: make check
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run this repository's own GitHub Action on the examples
+        uses: ./
+        with:
+          paths: examples/order-pricing/src examples/support-assistant/src examples/agent-frameworks/src

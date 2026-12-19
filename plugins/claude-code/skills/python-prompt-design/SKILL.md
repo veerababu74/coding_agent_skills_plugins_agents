@@ -1,6 +1,6 @@
 ---
 name: python-prompt-design
-description: Turn a user's requirements into a production prompt for an LLM feature - system prompt, user-message template, tool descriptions, structured output schema, examples and the eval cases that prove it works - then version it in Python and iterate against evals. Use when asked to write, generate, improve, review or debug a prompt, system prompt, agent instructions, tool descriptions or an LLM-judge rubric; when an LLM feature gives wrong, inconsistent or badly formatted answers; or when building a feature that generates prompts from requirements.
+description: Turn requirements into a production prompt - system prompt, template, tools, schema, examples and evals. Use when writing, improving or debugging a prompt, or an LLM answers badly.
 ---
 
 # Prompts From Requirements

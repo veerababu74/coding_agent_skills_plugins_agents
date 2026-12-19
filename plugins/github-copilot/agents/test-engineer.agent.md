@@ -1,6 +1,6 @@
 ---
 name: test-engineer
-description: Writes and improves pytest suites for Python code - unit tests with in-memory fakes, contract tests for Protocol implementations, property-based tests (hypothesis), HTTP API tests with the framework test client, integration tests for adapters, characterisation tests before refactoring - following AAA, one behaviour per test, and no mocking of the project's own modules. Use when asked to add tests, raise coverage, reproduce a bug with a failing test, protect legacy code before a fix, or when the quality gate reports missing tests.
+description: Writes pytest suites - fakes, contract, property, API and characterisation tests. Use to add tests, raise coverage, reproduce a bug or protect legacy code before a fix.
 tools: ["view", "grep", "glob", "bash", "edit", "create"]
 ---
 

@@ -1,4 +1,4 @@
-.PHONY: check hooks example sync-tools plugins
+.PHONY: evals check hooks example sync-tools plugins
 check: hooks example   ## Everything CI runs
 
 hooks:      ## Lint, type-check and test the hook scripts and logging asset
@@ -7,6 +7,9 @@ hooks:      ## Lint, type-check and test the hook scripts and logging asset
 	uv run mypy
 	uv run pytest -q
 	uv run python scripts/build_plugins.py --check
+
+evals:      ## Run the skill evals (costs API usage; see plugins/claude-code/evals/README.md)
+	claude plugin eval plugins/claude-code --trust-plugin --no-publish
 
 plugins:    ## Rebuild the Cursor and GitHub Copilot plugins and all marketplace files
 	uv run python scripts/build_plugins.py

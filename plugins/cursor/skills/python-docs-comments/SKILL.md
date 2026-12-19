@@ -1,6 +1,6 @@
 ---
 name: python-docs-comments
-description: Write or improve Python docstrings, inline comments, API documentation (OpenAPI descriptions, examples) and module/README docs so code is self-explanatory to any developer. Use when asked to document, comment, explain code in-place, add docstrings, improve readability, or when writing new public modules, classes, functions or REST endpoints.
+description: Write docstrings, why-comments and API docs so code explains itself. Use when asked to document or comment code, or when writing new public modules, classes, functions or endpoints.
 ---
 
 # Docstrings and Comments That Help

@@ -1,6 +1,6 @@
 ---
 name: quality-fixer
-description: Fixes badly written or legacy Python code end to end - runs the quality report, writes characterisation tests, then fixes security issues, vulnerable/outdated dependencies, failing and missing tests, fragile LLM code, legacy SQLAlchemy/Pydantic/LangChain/ADK usage, SOLID/design problems, type errors, lint and missing module docs in priority order until every check is green, and reports before/after. Use when asked to fix, clean up, harden, modernise or make production-ready existing Python code, or when quality gates keep failing.
+description: Fixes badly written or legacy Python end to end until every quality check is green, reporting before/after. Use when asked to fix, harden or modernise code, or gates keep failing.
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: inherit
 ---

@@ -1,6 +1,6 @@
 ---
 name: python-ai-agents
-description: Build reliable tool-using AI agents in Python - when to use an agent vs a workflow, a bounded agent loop (step, token, time and cost budgets), strict and idempotent tools, is_error tool results, human approval for side effects, tool output limits, state and checkpointing, multi-agent only when needed, hosted (Claude Managed Agents) vs self-hosted loops, and agent tracing and evals. Use when writing or reviewing an agent, a tool, an orchestration loop, or fixing PCA103/PCA107 findings.
+description: Build reliable tool-using AI agents - bounded loops, safe idempotent tools, human approval, checkpoints. Use when writing or reviewing an agent, tool or orchestration loop, or fixing PCA103/PCA107.
 ---
 
 # Reliable Agents

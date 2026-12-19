@@ -1,6 +1,6 @@
 ---
 name: python-ai-observability
-description: Trace, monitor and alert on LLM, RAG and agent systems in Python with OpenTelemetry - the Anthropic SDK's native spans, your own spans around retrieval, tools and agent steps, GenAI semantic-convention attributes, latency/token/cost/error/refusal/fallback metrics, request ids, privacy-safe content modes, dashboards, SLOs and alerts, and turning production traces into eval cases. Use when adding tracing or metrics to AI code, debugging a bad answer, tracking LLM spend, or setting up monitoring for an AI feature.
+description: Trace and monitor LLM, RAG and agent code with OpenTelemetry - spans, token/cost/latency metrics, alerts. Use when adding tracing to AI code, debugging bad answers or tracking LLM spend.
 ---
 
 # Observability for AI Features

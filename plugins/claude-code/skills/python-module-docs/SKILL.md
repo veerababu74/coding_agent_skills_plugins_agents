@@ -1,6 +1,6 @@
 ---
 name: python-module-docs
-description: Document Python modules, packages and applications so any developer can see what is inside (classes, methods, functions, signatures), how it works, how the pieces connect, with runnable examples and Mermaid diagrams - class diagrams, flowcharts, a sequence diagram per scenario (happy path, errors, retries, fallbacks), state diagrams - plus an architecture page. Use whenever you create or change a module, package or application, when asked to document, explain or diagram code, or when the stop hook reports PDC codes.
+description: Document modules and apps - what is inside, how it connects, examples and Mermaid diagrams per scenario. Use when creating or changing a module, asked to diagram code, or for PDC codes.
 ---
 
 # Module Documentation With Diagrams

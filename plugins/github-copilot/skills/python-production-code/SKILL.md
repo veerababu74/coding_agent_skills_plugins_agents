@@ -1,6 +1,6 @@
 ---
 name: python-production-code
-description: Write or extend production-grade Python that follows SOLID principles, fitting design patterns, strict typing and a layered architecture, so any developer can read, maintain and scale it. Use whenever creating or changing Python modules, classes, services, APIs, CLIs or libraries, even if the user only says "write a function" or "add a feature".
+description: Write production Python with SOLID, fitting design patterns, strict typing and clean layers. Use whenever creating or changing Python modules, classes, services, APIs or CLIs.
 ---
 
 # Production-Grade Python

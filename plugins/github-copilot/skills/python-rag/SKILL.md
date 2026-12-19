@@ -1,6 +1,6 @@
 ---
 name: python-rag
-description: Build retrieval-augmented generation (RAG) in Python that answers from your documents and admits when it doesn't know - ingestion and chunking, embedder and vector store ports, hybrid search (BM25 + vectors with reciprocal rank fusion), relevance floors, reranking, tenant/ACL filtering, prompt layout with citations, refusing without context, prompt-injection from documents, re-indexing, and RAG evaluation (recall@k, groundedness, citation accuracy). Use when building or fixing search-and-answer features, knowledge bases, document Q&A or chat over docs.
+description: Build RAG that answers from documents and admits when it doesn't know - chunking, hybrid search, reranking, citations, evals. Use for search-and-answer, knowledge bases or doc Q&A.
 ---
 
 # RAG That Doesn't Make Things Up

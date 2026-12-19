@@ -1,6 +1,6 @@
 ---
 name: python-llm-apps
-description: Build production-grade LLM features in Python - Claude/Anthropic SDK (or any provider) behind a ChatModel port, config-driven models, timeouts and SDK retries, fallback chains, circuit breakers, graceful degradation, server-side refusal fallbacks, stop_reason handling, structured outputs, versioned prompts, prompt-injection defence, token and cost budgets, and choosing between the raw SDK and AI frameworks (LangChain, LangGraph, Google ADK, LlamaIndex, Pydantic AI, DSPy). Use when adding or changing any code that calls an LLM, choosing an AI framework, or fixing ai_check findings (PCA codes).
+description: Build production LLM features - model port, timeouts, retries, fallbacks, structured output, cost budgets, framework choice. Use for any code that calls an LLM or fixing PCA findings.
 ---
 
 # Production LLM Features

@@ -1,6 +1,6 @@
 ---
 name: python-dependencies
-description: Add, upgrade and audit Python dependencies using the latest stable releases verified against PyPI, never version numbers from memory. Use whenever a new framework or library is introduced, pyproject.toml or requirements files are edited, a package is upgraded or pinned, a migration to a new major version is needed, or the user asks about outdated or vulnerable packages.
+description: Add, upgrade and audit dependencies using the latest stable versions verified on PyPI. Use when adding a library, editing pyproject.toml, upgrading or checking outdated or vulnerable packages.
 ---
 
 # Current, Safe Dependencies

@@ -1,6 +1,6 @@
 ---
 name: python-sqlalchemy
-description: Design SQLAlchemy 2.x data layers in Python - typed ORM models (Mapped, mapped_column, DeclarativeBase, type_annotation_map), naming conventions, money as Numeric and timezone-aware datetimes, constraints and indexes, relationships without N+1 (lazy="raise", selectinload), engine and session lifecycle, Repository and Unit of Work over domain models, async (AsyncSession, asyncpg), Alembic migrations (autogenerate, drift check, zero-downtime expand/contract), and testing (repository contract tests, migration tests). Use when creating or reviewing database models, queries, sessions, repositories or migrations, or fixing PCF1xx findings.
+description: Design SQLAlchemy 2.x data layers - typed models, relationships without N+1, sessions, repositories, async, Alembic migrations. Use for models, queries, migrations or PCF1xx.
 ---
 
 # SQLAlchemy 2.x Data Layers

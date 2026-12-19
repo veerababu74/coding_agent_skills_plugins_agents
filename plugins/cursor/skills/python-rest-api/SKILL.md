@@ -1,6 +1,6 @@
 ---
 name: python-rest-api
-description: Design, build or review production REST APIs in Python with FastAPI, Flask or Django/Django REST Framework - resource and URL design, HTTP methods and status codes, validation schemas, RFC 9457 error responses, pagination, versioning, idempotency, auth, request logging, OpenAPI docs and tests, with thin endpoints over a clean service layer. Use for any HTTP endpoint, router, view, serializer, API schema or API review.
+description: Design and review REST APIs in FastAPI, Flask or Django/DRF - URLs, status codes, schemas, errors, pagination, auth. Use for any HTTP endpoint, router, view, serializer or API review.
 ---
 
 # Production REST APIs in Python

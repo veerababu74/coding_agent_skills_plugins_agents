@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Framework checker: outdated or fragile use of SQLAlchemy, Pydantic, LangChain, LangGraph, ADK.
+"""Framework checker: outdated or fragile SQLAlchemy, Pydantic, LangChain, LangGraph, ADK, asyncio.
 
 AI assistants often write these libraries the way they looked years ago
 (SQLAlchemy 1.x, Pydantic v1, LangChain 0.x), or miss the one setting that
@@ -32,6 +32,11 @@ PCF305      ``interrupt()`` used but the graph is compiled without a checkpointe
 PCF401      ADK ``LlmAgent(output_schema=...)`` without ``output_key``
 PCF402      ADK ``InMemoryRunner``, or ``InMemorySessionService`` outside the composition root
 PCF403      ADK ``SequentialAgent`` / ``ParallelAgent`` / ``LoopAgent`` (use ``Workflow``)
+PCF501      Blocking call inside ``async def`` (``time.sleep``, ``requests``, ``subprocess``...)
+PCF502      ``asyncio.create_task(...)`` result dropped (the task can vanish mid-run)
+PCF503      ``CancelledError`` caught and not re-raised (breaks timeouts and shutdown)
+PCF504      ``asyncio.get_event_loop()`` (use ``asyncio.run`` / ``get_running_loop``)
+PCF505      ``requests`` call without ``timeout=`` (waits forever on a stuck server)
 ==========  ==============================================================
 
 Silence one finding on its line with ``# frameworks: ignore[PCF104] <reason>``.
@@ -93,6 +98,20 @@ REMOVED_LANGCHAIN_NAMES = frozenset({
     "AgentExecutor", "load_tools",
 })  # fmt: skip
 ADK_WORKFLOW_AGENTS = frozenset({"SequentialAgent", "ParallelAgent", "LoopAgent"})
+# Fully qualified call -> what to use instead inside ``async def``.
+BLOCKING_CALLS: dict[str, str] = {
+    "time.sleep": "await asyncio.sleep(...)",
+    "urllib.request.urlopen": "an async client (httpx.AsyncClient) or asyncio.to_thread(...)",
+    "subprocess.run": "await asyncio.create_subprocess_exec(...)",
+    "subprocess.call": "await asyncio.create_subprocess_exec(...)",
+    "subprocess.check_call": "await asyncio.create_subprocess_exec(...)",
+    "subprocess.check_output": "await asyncio.create_subprocess_exec(...)",
+    "os.system": "await asyncio.create_subprocess_shell(...)",
+}
+REQUESTS_METHODS = frozenset(
+    {"get", "post", "put", "patch", "delete", "head", "options", "request"}
+)
+HTTPX_SYNC_FUNCTIONS = REQUESTS_METHODS | {"stream"}
 
 
 @dataclass
@@ -666,6 +685,152 @@ class AdkWorkflowAgentRule(FactsRule):
             )
 
 
+# ------------------------------------------------------------------ asyncio
+
+
+def qualified(node: ast.AST, facts: ModuleFacts) -> str:
+    """Resolve a call target through the imports: ``sleep`` -> ``time.sleep``."""
+    name = dotted_name(node)
+    head, _, rest = name.partition(".")
+    origin = facts.imported.get(head)
+    if origin is None:
+        return name
+    return f"{origin}.{rest}" if rest else origin
+
+
+def own_nodes(function: ast.AsyncFunctionDef) -> Iterable[ast.AST]:
+    """Nodes in ``function``'s body, not in nested functions, lambdas or classes."""
+    nested = ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda | ast.ClassDef
+    stack: list[ast.AST] = [node for node in function.body if not isinstance(node, nested)]
+    while stack:
+        node = stack.pop()
+        yield node
+        stack.extend(child for child in ast.iter_child_nodes(node) if not isinstance(child, nested))
+
+
+def blocking_alternative(name: str) -> str | None:
+    """What to use instead of a blocking call, or ``None`` when ``name`` does not block."""
+    if name in BLOCKING_CALLS:
+        return BLOCKING_CALLS[name]
+    package, _, function = name.rpartition(".")
+    if package == "requests" and function in REQUESTS_METHODS:
+        return "httpx.AsyncClient (await client.get(...)), shared and closed on shutdown"
+    if package == "httpx" and function in HTTPX_SYNC_FUNCTIONS:
+        return "await client.get(...) on a shared httpx.AsyncClient"
+    return None
+
+
+class BlockingCallInAsyncRule(FactsRule):
+    """PCF501: one blocking call in a coroutine stalls every request on the event loop."""
+
+    node_types: tuple[type[ast.AST], ...] = (ast.AsyncFunctionDef,)
+
+    def check(self, node: ast.AsyncFunctionDef, scope: Scope, ctx: ModuleContext) -> None:  # noqa: ARG002
+        """Flag known blocking calls made directly in the coroutine body."""
+        for inner in own_nodes(node):
+            if not isinstance(inner, ast.Call):
+                continue
+            name = qualified(inner.func, self.facts)
+            alternative = blocking_alternative(name)
+            if alternative:
+                ctx.report(
+                    inner,
+                    "PCF501",
+                    f"`{name}()` blocks the event loop inside `async def {node.name}`",
+                    f"{alternative}; for unavoidable blocking work use "
+                    "`await asyncio.to_thread(func, ...)`",
+                )
+
+
+class DroppedTaskRule(FactsRule):
+    """PCF502: the loop keeps only a weak reference, so an unreferenced task can be collected."""
+
+    node_types: tuple[type[ast.AST], ...] = (ast.Expr,)
+
+    def check(self, node: ast.Expr, scope: Scope, ctx: ModuleContext) -> None:  # noqa: ARG002
+        """Flag ``asyncio.create_task(...)`` / ``ensure_future(...)`` used as a statement."""
+        call = node.value
+        if not isinstance(call, ast.Call):
+            return
+        name = qualified(call.func, self.facts)
+        receiver = dotted_name(call.func).rpartition(".")[0].lower()
+        dropped = name in {"asyncio.create_task", "asyncio.ensure_future"} or (
+            name.endswith(".create_task") and "loop" in receiver
+        )
+        if dropped:
+            ctx.report(
+                node,
+                "PCF502",
+                "the task returned by `create_task` is not kept; it can be garbage-collected "
+                "mid-run and its exception is lost",
+                "run it in `async with asyncio.TaskGroup() as tg: tg.create_task(...)`, or keep "
+                "it in a set and discard it in `task.add_done_callback(tasks.discard)`",
+            )
+
+
+def catches_cancellation(handler: ast.ExceptHandler, facts: ModuleFacts) -> bool:
+    """True when the handler names ``CancelledError`` (alone or in a tuple)."""
+    if handler.type is None:
+        return False
+    types = handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type]
+    return any(qualified(kind, facts).endswith("CancelledError") for kind in types)
+
+
+class SwallowedCancelRule(FactsRule):
+    """PCF503: swallowing cancellation makes timeouts, TaskGroups and shutdown hang."""
+
+    node_types: tuple[type[ast.AST], ...] = (ast.ExceptHandler,)
+
+    def check(self, node: ast.ExceptHandler, scope: Scope, ctx: ModuleContext) -> None:  # noqa: ARG002
+        """Flag ``except CancelledError`` blocks that never re-raise."""
+        if not catches_cancellation(node, self.facts):
+            return
+        if any(isinstance(inner, ast.Raise) for inner in ast.walk(ast.Module(node.body, []))):
+            return
+        ctx.report(
+            node,
+            "PCF503",
+            "`CancelledError` is caught and not re-raised",
+            "clean up, then `raise` (bare); put cleanup in `finally` when it must always run",
+        )
+
+
+class GetEventLoopRule(FactsRule):
+    """PCF504: ``get_event_loop()`` is deprecated outside a running loop."""
+
+    node_types: tuple[type[ast.AST], ...] = (ast.Call,)
+
+    def check(self, node: ast.Call, scope: Scope, ctx: ModuleContext) -> None:  # noqa: ARG002
+        """Flag ``asyncio.get_event_loop()``."""
+        if qualified(node.func, self.facts) == "asyncio.get_event_loop":
+            ctx.report(
+                node,
+                "PCF504",
+                "`asyncio.get_event_loop()` is deprecated and may create a stray loop",
+                "`asyncio.run(main())` at the entry point; `asyncio.get_running_loop()` "
+                "inside coroutines",
+            )
+
+
+class RequestsTimeoutRule(FactsRule):
+    """PCF505: ``requests`` has no default timeout, so a stuck server hangs the worker."""
+
+    node_types: tuple[type[ast.AST], ...] = (ast.Call,)
+
+    def check(self, node: ast.Call, scope: Scope, ctx: ModuleContext) -> None:  # noqa: ARG002
+        """Flag ``requests.get(...)`` and friends called without ``timeout=``."""
+        package, _, function = qualified(node.func, self.facts).rpartition(".")
+        if package != "requests" or function not in REQUESTS_METHODS:
+            return
+        if not {"timeout", "**"} & keywords(node).keys():
+            ctx.report(
+                node,
+                "PCF505",
+                f"`requests.{function}()` without `timeout=` can wait forever",
+                "pass `timeout=(connect, read)` from settings, e.g. `timeout=(3.05, 10)`",
+            )
+
+
 # Registry: the single list of active rules. Each is built with the module's facts.
 RULES: tuple[Callable[[ModuleFacts], Rule], ...] = (
     LegacyColumnRule,
@@ -688,6 +853,11 @@ RULES: tuple[Callable[[ModuleFacts], Rule], ...] = (
     AdkOutputKeyRule,
     AdkInMemoryRule,
     AdkWorkflowAgentRule,
+    BlockingCallInAsyncRule,
+    DroppedTaskRule,
+    SwallowedCancelRule,
+    GetEventLoopRule,
+    RequestsTimeoutRule,
 )
 
 
@@ -725,7 +895,7 @@ def check_paths(paths: Iterable[Path], config: DesignConfig | None = None) -> li
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point; returns 1 when findings exist."""
     parser = argparse.ArgumentParser(
-        description="Check SQLAlchemy, Pydantic, LangChain, LangGraph and ADK usage."
+        description="Check SQLAlchemy, Pydantic, LangChain, LangGraph, ADK and asyncio usage."
     )
     parser.add_argument("paths", nargs="*", type=Path, default=[Path()])
     parser.add_argument("--format", choices=("text", "github"), default="text")
@@ -736,7 +906,7 @@ def main(argv: list[str] | None = None) -> int:
     if findings:
         print(
             f"\n{len(findings)} framework issue(s). See the python-sqlalchemy, python-pydantic, "
-            "python-langchain-langgraph and python-google-adk skills.",
+            "python-langchain-langgraph, python-google-adk and python-async skills.",
             file=sys.stderr,
         )
     return 1 if findings else 0

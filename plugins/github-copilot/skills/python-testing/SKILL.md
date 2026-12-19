@@ -1,6 +1,6 @@
 ---
 name: python-testing
-description: Design and write thorough, maintainable pytest suites for Python - what to test for each kind of class (domain model, service, adapter, API endpoint), fakes instead of mocks, contract tests for Protocol implementations, property-based tests with hypothesis, API tests for FastAPI/Flask/Django, integration tests with real databases, regression tests for bugs, coverage and mutation testing. Use when writing new code (tests go with it), adding tests to untested code, raising coverage, reproducing a bug, or when the quality gate reports missing tests or failing tests.
+description: Write maintainable pytest suites - fakes over mocks, contract, property, API and integration tests. Use when writing new code, adding tests, reproducing a bug or tests are missing.
 ---
 
 # Proper Testing

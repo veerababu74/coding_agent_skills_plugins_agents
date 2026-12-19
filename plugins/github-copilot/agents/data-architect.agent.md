@@ -1,6 +1,6 @@
 ---
 name: data-architect
-description: Designs and reviews Python data layers with SQLAlchemy 2.x and Alembic - turns requirements into typed ORM models (Mapped, mapped_column), keys, constraints, indexes and relationships without N+1, money and time types, the repository and unit-of-work boundary to the domain, sync or async sessions, and a migration plan (including zero-downtime expand/contract); also checks Pydantic schemas at the edges. Use before adding tables or changing a schema, or to review existing models, queries and migrations.
+description: Designs and reviews SQLAlchemy 2.x models, constraints, relationships, sessions and Alembic migration plans. Use before adding tables or changing a schema, or to review data code.
 tools: ["view", "grep", "glob", "bash"]
 ---
 
