@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from quality_report import (
     DesignProbe,
+    DocsProbe,
     Project,
     Section,
     SecurityProbe,
@@ -123,3 +124,18 @@ def test_modules_reached_through_conftest_and_imports_count_as_tested(tmp_path: 
     files = list((tmp_path / "src").rglob("*.py"))
 
     assert untested_modules(tmp_path, files) == ["src/app/orphan.py"]
+
+
+def test_docs_probe_reports_missing_pages_and_respects_opt_out(tmp_path: Path) -> None:
+    root = make_project(tmp_path)
+
+    section = DocsProbe().run(Project(root))
+    (root / "pyproject.toml").write_text(
+        (root / "pyproject.toml").read_text() + "[tool.pycraft.docs]\nenabled = false\n"
+    )
+    disabled = DocsProbe().run(Project(root))
+
+    assert section.priority == 9
+    assert any("PDC101" in item for item in section.items)
+    assert disabled.skipped
+    assert not disabled.items

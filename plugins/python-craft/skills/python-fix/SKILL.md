@@ -47,6 +47,7 @@ with a test proving the fix.
 | 6 | design | Refactor per PCD finding: extract functions/classes, Strategy + registry, inject dependencies, rename vague names | `python-refactor`, `python-production-code`; `python-architect` for layering |
 | 7 | types | Add annotations, replace `Any`/dicts with dataclasses/TypedDicts, fix real type bugs | `python-production-code` |
 | 8 | style | `ruff check --fix`, `ruff format`; docstrings for public API | `python-docs-comments` |
+| 9 | docs | `module_docs.py outline`, then write each package page and the architecture page (overview, flow and scenario diagrams, examples) per PDC finding | `python-module-docs`; `docs-writer` |
 
 Rules for every step:
 

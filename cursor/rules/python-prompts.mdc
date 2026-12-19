@@ -1,0 +1,21 @@
+---
+description: Writing prompts for LLM features - requirements brief, context with reasons, data in tags, structured outputs, varied examples, versioning, evals
+globs: **/*.py
+alwaysApply: false
+---
+
+# Prompts (full guide: python-prompt-design skill, prompt-engineer agent)
+
+- Start from a brief: task, audience, inputs (mark untrusted ones), output and its consumer,
+  quality bar, constraints with reasons, hard cases, tools, model and budget. Ask about gaps.
+- System prompt, stable to volatile: one-line role, context the model can't know, the goal,
+  constraints each with its "because", 3-5 varied examples including a hard case.
+- Runtime data goes in the user message, escaped, in XML tags (`<documents>`, `<question>`);
+  never format user input into the system prompt (PCA106).
+- Enforce output shape with structured outputs, not "respond ONLY in JSON"; use adaptive
+  thinking and effort instead of "think step by step"; qualitative length guidance, not word caps.
+- No shouting (CRITICAL/MUST/NEVER) and no hedges ("try to", "if possible"); delete restated
+  defaults ("be helpful"). Keep a prohibition only for a failure you have seen.
+- Tool descriptions: what, when (and when not), parameter meaning, limits, failure modes.
+- Prompts are code: `PromptTemplate(name, version, system)`, `name@version` logged with each
+  call; change a prompt or model only with eval cases and a before/after pass rate.

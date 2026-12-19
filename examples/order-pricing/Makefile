@@ -1,4 +1,4 @@
-.PHONY: install format lint typecheck test layers design security ai audit check
+.PHONY: install format lint typecheck test layers design security ai docs docs-outline docs-render audit check
 
 install:      ## Install deps and git hooks
 	uv sync
@@ -30,8 +30,20 @@ security:     ## Security: ruff's bandit rules (S) run in lint; this adds framew
 ai:           ## LLM-code checks (timeouts, model ids, agent loops); no-op without LLM code
 	uv run python tools/ai_check.py src
 
+docs:         ## Module docs: a page per package, every public symbol, valid diagrams, not stale
+	uv run python tools/module_docs.py check
+
+docs-outline: ## Create missing doc pages and refresh their generated sections
+	uv run python tools/module_docs.py outline
+
+docs-render:  ## Render every Mermaid diagram with mermaid-cli to catch syntax errors (needs Node)
+	mkdir -p .docs-render
+	for page in docs/*.md docs/modules/*.md; do \
+		npx -y @mermaid-js/mermaid-cli -q -i $$page -o .docs-render/$$(basename $$page) || exit 1; \
+	done
+
 audit:        ## Vulnerable or outdated dependencies (needs network)
 	uv run pip-audit --skip-editable
 	uv run python tools/dependency_check.py
 
-check: lint typecheck layers design security ai test   ## Everything CI runs
+check: lint typecheck layers design security ai docs test   ## Everything CI runs

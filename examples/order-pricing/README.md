@@ -63,3 +63,12 @@ that is the architecture working.
 Add a "buy X get Y free" discount: one dataclass in `domain/discounts.py`, one
 line in `_BUILDERS`, one parametrised test case. If you need to touch anything
 else, the design has a problem.
+
+## Documentation
+
+`docs/architecture.md` describes the components and every end-to-end scenario
+with sequence diagrams; `docs/modules/` has one page per package (what is
+inside, how it works, how it connects, examples, Mermaid diagrams). Refresh
+the generated parts after a code change with `make docs-outline`; `make docs`
+checks the pages (part of `make check`) and `make docs-render` renders every
+diagram (needs Node).

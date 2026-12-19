@@ -11,7 +11,7 @@ example:    ## Full gate on both reference implementations
 	cd examples/order-pricing && uv sync && $(MAKE) check
 	cd examples/support-assistant && uv sync && $(MAKE) check
 
-TOOLS := design_check security_check dependency_check ai_check
+TOOLS := design_check security_check dependency_check ai_check module_docs
 TEMPLATE := plugins/python-craft/skills/python-scaffold/assets/project-template
 sync-tools: ## Copy the checkers into the examples and the scaffold template
 	for t in $(TOOLS); do \

@@ -1,4 +1,4 @@
-.PHONY: install format lint typecheck test layers design security ai eval audit check
+.PHONY: install format lint typecheck test layers design security ai docs docs-outline docs-render eval audit check
 
 install:      ## Install deps and git hooks
 	uv sync
@@ -36,8 +36,20 @@ eval:         ## Golden dataset, offline model; fails below the pass-rate thresh
 eval-live:    ## Same dataset against Claude (needs `ant auth login` or ANTHROPIC_API_KEY; costs money)
 	APP_LLM_PROVIDER=anthropic uv run support-assistant eval --min-pass-rate 0.9
 
+docs:         ## Module docs: a page per package, every public symbol, valid diagrams, not stale
+	uv run python tools/module_docs.py check
+
+docs-outline: ## Create missing doc pages and refresh their generated sections
+	uv run python tools/module_docs.py outline
+
+docs-render:  ## Render every Mermaid diagram with mermaid-cli to catch syntax errors (needs Node)
+	mkdir -p .docs-render
+	for page in docs/*.md docs/modules/*.md; do \
+		npx -y @mermaid-js/mermaid-cli -q -i $$page -o .docs-render/$$(basename $$page) || exit 1; \
+	done
+
 audit:        ## Vulnerable or outdated dependencies (needs network)
 	uv run pip-audit --skip-editable
 	uv run python tools/dependency_check.py
 
-check: lint typecheck layers design security ai test eval   ## Everything CI runs
+check: lint typecheck layers design security ai docs test eval   ## Everything CI runs

@@ -98,3 +98,12 @@ before relying on them.
 - Real vector store: implement `VectorStore` (pgvector, Qdrant, OpenSearch).
 - Another provider: implement `ChatModel`, add one line to `PROVIDERS` in `bootstrap.py`.
 - Real ticketing: implement `TicketDesk`.
+
+## Documentation
+
+`docs/architecture.md` describes the components and every end-to-end scenario
+with sequence diagrams; `docs/modules/` has one page per package (what is
+inside, how it works, how it connects, examples, Mermaid diagrams). Refresh
+the generated parts after a code change with `make docs-outline`; `make docs`
+checks the pages (part of `make check`) and `make docs-render` renders every
+diagram (needs Node).

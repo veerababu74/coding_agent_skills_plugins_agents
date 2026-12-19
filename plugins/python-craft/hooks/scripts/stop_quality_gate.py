@@ -11,6 +11,7 @@ design      SOLID/design check on the changed source files
 security    security check on the changed source files
 ai          LLM-code check (timeouts, model ids, agent loops) on changed files
 tests       every changed source module is imported by at least one test
+docs        the changed packages' doc pages exist, are complete and current
 deps        dependency check + pip-audit, only when dependency files changed
 ==========  ==============================================================
 
@@ -30,12 +31,13 @@ from pathlib import Path
 
 import ai_check
 import design_check
+import module_docs
 import security_check
 from _hooklib import allow, keep_working, read_event, run, tail, tool_command
 from dependency_check import check_files, default_index
 from quality_report import untested_modules
 
-DEFAULT_CHECKS = "ruff,mypy,pytest,design,security,ai,tests,deps"
+DEFAULT_CHECKS = "ruff,mypy,pytest,design,security,ai,tests,docs,deps"
 TOOL_DIRS = frozenset({".claude", ".codex", ".cursor", ".agents"})
 TEST_DIRS = frozenset({"tests", "test"})
 CHECK_ARGS: dict[str, list[str]] = {
@@ -104,6 +106,13 @@ def ai_failures(project_dir: Path, targets: list[Path]) -> str | None:
     return "\n".join(f.as_text() for f in findings) or None
 
 
+def docs_failures(project_dir: Path, targets: list[Path]) -> str | None:
+    """Missing, incomplete or stale module documentation for the changed packages."""
+    config = module_docs.load_docs_config(project_dir)
+    findings = module_docs.check_paths(targets, config) if targets else []
+    return "\n".join(f.as_text() for f in findings) or None
+
+
 def untested_failures(project_dir: Path, targets: list[Path]) -> str | None:
     """Changed modules with code that no test file mentions by module name."""
     files = [t for t in targets if t.is_file()]
@@ -150,6 +159,7 @@ ANALYSES: dict[str, tuple[str, Analysis]] = {  # check name -> (report title, an
     "ai": ("AI/LLM check failed", lambda p, targets, _: ai_failures(p, targets)),
     "design": ("design check failed (SOLID / patterns)", lambda p, t, _: design_failures(p, t)),
     "tests": ("missing tests", lambda p, targets, _: untested_failures(p, targets)),
+    "docs": ("module docs missing or stale", lambda p, targets, _: docs_failures(p, targets)),
     "deps": ("dependency check failed", lambda p, _, changed: dependency_failures(p, changed)),
 }
 

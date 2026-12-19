@@ -35,9 +35,12 @@ so linters and type checkers in the host project ignore it. Placeholders:
    The template's version floors age; refresh them: `uv run python
    tools/dependency_check.py` and raise any PCV102 floors it reports
    (python-dependencies skill), plus `uv run pre-commit autoupdate`.
-5. Verify the empty project is green:
-   `make check` (ruff, mypy, import-linter, design, security, ai, pytest) and `make audit`.
-6. Tell the user the layout, where to add their first feature, and the
+5. Document it: `make docs-outline` creates `docs/modules/<package>.md` for
+   each package and `docs/architecture.md`; write their overview, flow and
+   scenario diagrams and examples (python-module-docs skill).
+6. Verify the project is green:
+   `make check` (ruff, mypy, import-linter, design, security, ai, docs, pytest) and `make audit`.
+7. Tell the user the layout, where to add their first feature, and the
    commands (`make check`, `make test`).
 
 ## What the template already includes
@@ -59,4 +62,5 @@ template.
 Create `src/<pkg>/<feature>/{domain,application,infrastructure}/` mirroring
 the existing structure, define the feature's ports in
 `<feature>/domain/ports.py`, and wire the concretes in `bootstrap.py`.
-Follow the `python-production-code` skill for the code itself.
+Follow the `python-production-code` skill for the code itself, and document
+each new package (`make docs-outline`, python-module-docs skill).

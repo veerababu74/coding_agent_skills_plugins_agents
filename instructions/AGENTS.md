@@ -138,10 +138,27 @@ inheritance (max 2 levels). No Singletons, no Service Locator.
 - Prompts are versioned; change prompts or models only with a passing eval run.
 - Enforced by `ai_check.py` (PCA codes) on every edit. Reference: `examples/support-assistant`.
 
+## Prompts
+- Start from a brief: task, audience, inputs (untrusted ones marked), output, quality bar,
+  constraints with reasons, hard cases. Write the eval cases with the prompt.
+- Role line, context the model can't know, the goal, constraints with their "because", 3-5
+  varied examples; runtime data escaped in XML tags in the user message.
+- Shape via structured outputs, reasoning via adaptive thinking/effort; no shouting, hedges,
+  word caps or restated defaults. Versioned `PromptTemplate`; change only with an eval run.
+
+## Module documentation
+- Every package with public code gets `docs/modules/<package>.md`; applications get
+  `docs/architecture.md`. Run `module_docs.py outline` after code changes (it refreshes the
+  generated API tables, class diagram and dependency graph and never touches your text).
+- Write the Overview, How it works (flowchart), a sequence diagram per scenario (happy path,
+  invalid input, dependency failures, retries/fallbacks, limits), state diagrams for
+  lifecycles, and runnable Examples. Enforced by `module_docs.py check` (PDC codes) at stop.
+
 ## Fixing existing code
 Code that isn't written properly is fixed with the `python-fix` workflow: run
 `quality_report.py`, add characterisation tests, fix in order security -> dependencies ->
-tests -> missing tests -> AI -> design -> types -> style, re-run until green, report before/after.
+tests -> missing tests -> AI -> design -> types -> style -> docs, re-run until green, report
+before/after.
 
 ## Skills and agents
 Detailed guidance lives in the skills `python-production-code` (references on SOLID,
@@ -149,9 +166,11 @@ patterns, architecture, testing), `python-rest-api` (FastAPI, Flask and Django g
 `python-logging`, `python-docs-comments`, `python-testing`, `python-security`,
 `python-dependencies`, `python-code-review`, `python-refactor`, `python-fix`,
 `python-scaffold`, and for AI features `python-llm-apps`, `python-rag`, `python-ai-agents`,
-`python-ai-observability` and `python-ai-evals`. Load the relevant one for any substantial task.
+`python-ai-observability`, `python-ai-evals` and `python-prompt-design`, and for documentation
+`python-module-docs`. Load the relevant one for any substantial task.
 
 Sub-agents (where supported): `python-architect` and `api-designer` (design first),
 `test-engineer`, `docs-writer`, `debugger`, `quality-fixer` (fixes existing code end to
-end), `ai-architect` (LLM/RAG/agent design and review) and `eval-engineer` (AI evals), and
+end), `ai-architect` (LLM/RAG/agent design and review), `eval-engineer` (AI evals) and
+`prompt-engineer` (prompts from requirements), and
 the reviewers `python-reviewer`, `api-reviewer` and `security-auditor`.

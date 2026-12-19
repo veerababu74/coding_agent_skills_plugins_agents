@@ -56,6 +56,11 @@ side-effect tools without approval (`python-llm-apps`, `python-ai-agents`).
 **Readability (minor)**: intent-revealing names, guard clauses, nesting <= 3,
 magic values, docstrings on public API explain *why*, dead/commented code.
 
+**Documentation (minor-major)**: changed packages have an up-to-date
+`docs/modules/<package>.md` (run `module_docs.py check`): new classes and
+functions described, a flow or sequence diagram for each new scenario,
+examples still valid (python-module-docs skill).
+
 **Typing (minor-major)**: missing hints on public API, `Any` leaks, `dict`
 used where a dataclass belongs, `Optional` not handled.
 

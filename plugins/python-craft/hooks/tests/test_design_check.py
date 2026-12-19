@@ -305,7 +305,9 @@ def test_hook_feeds_findings_back_and_skips_tests(tmp_path: Path) -> None:
     assert "PCD301" in cursor.stderr
 
 
-@pytest.mark.parametrize("tool", ["design_check", "security_check", "dependency_check", "ai_check"])
+@pytest.mark.parametrize(
+    "tool", ["design_check", "security_check", "dependency_check", "ai_check", "module_docs"]
+)
 def test_vendored_copies_match_the_source(tool: str) -> None:
     kit = Path(__file__).resolve().parents[4]
     source = (kit / f"plugins/python-craft/hooks/scripts/{tool}.py").read_text()

@@ -182,3 +182,32 @@ def test_session_context_points_ai_projects_to_ai_skills(tmp_path: Path) -> None
 
     assert "AI/LLM code (anthropic, langgraph)" in result.stdout
     assert "python-llm-apps" in result.stdout
+
+
+def test_stop_gate_requires_docs_for_changed_packages(git_repo: Path) -> None:
+    project = make_project(git_repo, "assert True")
+    subprocess.run(["git", "add", "."], cwd=project, check=True)
+    subprocess.run(["git", "commit", "-qm", "init"], cwd=project, check=True)
+    package = project / "src" / "shop"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text('"""Shop."""\n')
+    (package / "cart.py").write_text('def total() -> int:\n    """Sum."""\n    return 0\n')
+    env = {"PYCRAFT_STOP_CHECKS": "docs"}
+
+    blocked = run_hook("stop_quality_gate.py", {"cwd": str(project)}, env=env)
+    pyproject = project / "pyproject.toml"
+    pyproject.write_text(pyproject.read_text() + "[tool.pycraft.docs]\nenabled = false\n")
+    allowed = run_hook("stop_quality_gate.py", {"cwd": str(project)}, env=env)
+
+    assert "PDC101" in str(json.loads(blocked.stdout)["reason"])
+    assert allowed.stdout.strip() in {"", "{}"}
+    assert allowed.code == 0
+
+
+def test_session_context_asks_for_module_docs(tmp_path: Path) -> None:
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "d"\nversion = "0"\n')
+
+    result = run_hook("session_context.py", {"cwd": str(tmp_path)})
+
+    assert "module_docs.py outline" in result.stdout
+    assert "python-prompt-design" in result.stdout

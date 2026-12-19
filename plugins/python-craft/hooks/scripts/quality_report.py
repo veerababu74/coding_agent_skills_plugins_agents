@@ -8,9 +8,11 @@ knows and orders the results by what to fix first:
 2. dependencies   outdated / vulnerable packages (PyPI) + pip-audit
 3. tests          failing tests and coverage below the project's threshold
 4. untested       source modules that no test imports
-5. design         SOLID / design-pattern findings (design_check)
-6. types          mypy
-7. style          the rest of ruff
+5. ai             LLM-code findings (ai_check)
+6. design         SOLID / design-pattern findings (design_check)
+7. types          mypy
+8. style          the rest of ruff
+9. docs           module documentation missing, incomplete or stale (module_docs)
 
 Usage::
 
@@ -38,6 +40,7 @@ from typing import Protocol
 
 import ai_check
 import design_check
+import module_docs
 import security_check
 from _hooklib import run, tool_command
 from dependency_check import check_files, default_index, default_targets
@@ -349,6 +352,21 @@ class StyleProbe:
         return section
 
 
+class DocsProbe:
+    """Module documentation: a page per package, complete, with diagrams, not stale."""
+
+    def run(self, project: Project) -> Section:
+        """module_docs check over the whole project."""
+        section = Section(9, "docs", "module_docs.py outline; python-module-docs skill")
+        config = module_docs.load_docs_config(project.root)
+        if not config.enabled:
+            section.skipped = "disabled in [tool.pycraft.docs]"
+            return section
+        findings = module_docs.check_paths([project.root], config)
+        section.items = [f.as_text() for f in findings]
+        return section
+
+
 PROBES: tuple[type[Probe], ...] = (
     SecurityProbe,
     DependencyProbe,
@@ -358,6 +376,7 @@ PROBES: tuple[type[Probe], ...] = (
     DesignProbe,
     TypesProbe,
     StyleProbe,
+    DocsProbe,
 )
 
 

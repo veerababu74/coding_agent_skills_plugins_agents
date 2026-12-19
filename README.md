@@ -138,13 +138,54 @@ with a deterministic model, calls Claude through the official `anthropic`
 SDK when configured, and is tested against the real SDK with a mock
 transport: 129 tests, 97% coverage, offline eval gate in `make check`.
 
+## Prompts from requirements
+
+`python-prompt-design` and the `prompt-engineer` agent turn a request into
+a production prompt in four steps: a **brief** (task, audience, untrusted
+inputs, output, quality bar, constraints with reasons, hard cases), a
+**draft** (role, context the model can't know, the goal, constraints with
+their "because", data in escaped XML tags, structured outputs, varied
+examples), **eval cases** written with the prompt, and a **versioned
+template** changed only when evals improve. `references/prompt-patterns.md`
+has templates for classification, extraction, RAG, summarisation, agents,
+tool descriptions, LLM judges and a prompt-generator feature.
+
+## Module documentation with Mermaid diagrams
+
+Every package gets `docs/modules/<package>.md` and the application gets
+`docs/architecture.md`. `module_docs.py outline` generates the parts code can
+tell (module list, API tables with every class, method and function, a class
+diagram with Protocol implementations and dependencies, the package graph)
+and refreshes them after every change without touching hand-written text.
+The `python-module-docs` skill and `docs-writer` agent add the overview, a
+flowchart of how it works, a sequence diagram per scenario (happy path,
+invalid input, dependency failures, retries and fallbacks, limits), state
+diagrams and runnable examples. `module_docs.py check` runs in the stop hook:
+
+| Code | What it catches |
+|---|---|
+| PDC101 | package without a docs page |
+| PDC102 | public class, function or method not documented |
+| PDC103 | no hand-written flow or sequence diagram |
+| PDC104 | malformed Mermaid (unknown type, unclosed `alt`/`loop`, unquoted `()` labels...) |
+| PDC105 | Python example that doesn't parse |
+| PDC106 | documented symbol that no longer exists |
+| PDC107 | missing section (Overview, Public API, How it works, Connections, Examples) |
+| PDC108 | several packages but no architecture page |
+| PDC109 | `TODO(docs)` placeholder left |
+| PDC110 | generated section out of date with the code |
+
+Both examples ship complete docs (`examples/*/docs/`): 15 pages, 86 diagrams
+rendered with mermaid-cli, and every Python example runs. `make docs-render`
+renders a project's diagrams when Node is available.
+
 ## Tool support
 
 | | Claude Code | Codex | Cursor |
 |---|---|---|---|
-| Always-on rules | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` | `AGENTS.md` + 11 `.cursor/rules/*.mdc` |
-| 16 skills (`SKILL.md`) | `.claude/skills/` | `.agents/skills/` | reads either of those |
-| 11 sub-agents | `.claude/agents/` | n/a | reads `.claude/agents/` (or `.cursor/agents/`) |
+| Always-on rules | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` | `AGENTS.md` + 13 `.cursor/rules/*.mdc` |
+| 18 skills (`SKILL.md`) | `.claude/skills/` | `.agents/skills/` | reads either of those |
+| 12 sub-agents | `.claude/agents/` | n/a | reads `.claude/agents/` (or `.cursor/agents/`) |
 | 10 hooks | `.claude/settings.json` | `.codex/hooks.json` | `.cursor/hooks.json` (8 of 10) |
 | Distribution | plugin marketplace **or** `install.sh` | `install.sh` | `install.sh` |
 
@@ -154,12 +195,12 @@ transport: 129 tests, 97% coverage, offline eval gate in `make check`.
 python-craft-kit/
 ├── .claude-plugin/marketplace.json     # makes this repo a Claude Code plugin marketplace
 ├── plugins/python-craft/               # the plugin: single source of skills, agents and hooks
-│   ├── skills/                         # 16 skills (below)
-│   ├── agents/                         # 11 sub-agents (below)
+│   ├── skills/                         # 18 skills (below)
+│   ├── agents/                         # 12 sub-agents (below)
 │   └── hooks/
 │       ├── hooks.json                  # Claude Code wiring
-│       ├── scripts/                    # 10 hooks; design/security/dependency/AI checkers; quality_report.py
-│       └── tests/                      # 206 tests, hooks run as real subprocesses in every tool's format
+│       ├── scripts/                    # 10 hooks; design/security/dependency/AI/docs checkers; quality_report.py
+│       └── tests/                      # 234 tests, hooks run as real subprocesses in every tool's format
 ├── instructions/AGENTS.md, CLAUDE.md   # the standard in one page
 ├── codex/hooks.json                    # Codex hook wiring
 ├── cursor/rules/*.mdc, cursor/hooks.json
@@ -176,6 +217,7 @@ python-craft-kit/
 | `python-rest-api` | any endpoint, router, view or serializer | REST design guide (URLs, status codes, RFC 9457 errors, pagination, versioning, idempotency, OWASP API Top 10) plus **FastAPI**, **Flask** and **Django REST Framework** guides |
 | `python-logging` | logging setup and review | Drop-in `logging_config.py` (stdlib, tested): JSON/console output, `log_context` request ids, secret redaction; framework integrations |
 | `python-docs-comments` | docstrings, comments, API docs | Google style, *why*-comments, TODO/noqa rules, OpenAPI documentation |
+| `python-module-docs` | documenting modules and applications | A page per package (API, how it works, connections, examples), Mermaid class/flow/sequence-per-scenario/state diagrams, architecture page; generator + PDC checks |
 | `python-testing` | writing and fixing tests | What to test per class kind; fakes; contract tests for Protocols; hypothesis; API, integration and regression tests; mutation testing (recipes verified on current pytest) |
 | `python-security` | auth, input, queries, crypto, config | 13 rules (OWASP API Top 10), a fix per PCS code, secure patterns verified on current argon2/PyJWT/Pydantic/SQLAlchemy/httpx |
 | `python-dependencies` | adding or upgrading libraries | Look up the latest version (never from memory), `uv add`, floors + lock, major-upgrade procedure, audits |
@@ -187,6 +229,7 @@ python-craft-kit/
 | `python-ai-agents` | tool-using agents | Bounded loop, strict idempotent tools, approvals, `is_error` results, checkpoints, multi-agent only when it pays |
 | `python-ai-observability` | tracing and monitoring AI | OpenTelemetry GenAI spans, SDK spans, latency/token/cost/refusal/fallback metrics, privacy, alerts |
 | `python-ai-evals` | proving changes are better | Golden JSONL sets, deterministic graders, calibrated judges, CI gates, offline vs online |
+| `python-prompt-design` | writing or fixing prompts | Requirements brief, context with reasons, data in tags, structured outputs, varied examples, eval cases, versioning; templates per task type |
 | `python-scaffold` | new projects | src layout, layers, logging, uv, ruff, mypy strict, pytest-cov, import-linter, pre-commit, design + security + dependency checks, `make audit`, CI |
 
 ### Sub-agents: reusable specialists
@@ -196,12 +239,13 @@ python-craft-kit/
 | `api-designer` | Designs the REST contract: endpoints, schemas, errors, auth, pagination | no |
 | `test-engineer` | Writes pytest suites: fakes, contract tests, hypothesis, API tests, characterisation tests | yes |
 | `quality-fixer` | Runs `/python-fix` end to end on existing code until every check is green | yes |
-| `docs-writer` | Adds docstrings, why-comments and OpenAPI docs without changing behaviour | yes (docs only) |
+| `docs-writer` | Docstrings, why-comments, OpenAPI docs, and module/architecture pages with Mermaid diagrams, without changing behaviour | yes (docs only) |
 | `debugger` | Reproduces, finds the root cause, fixes minimally with a regression test | yes |
 | `python-reviewer` | Independent review: correctness, SOLID, typing, tests | no |
 | `api-reviewer` | HTTP semantics, schemas, problem details, auth/BOLA, logging, docs | no |
 | `ai-architect` | Designs and reviews LLM/RAG/agent features: tier, ports, fallbacks, safety, tracing, evals, framework choice | no |
 | `eval-engineer` | Builds eval sets and graders; compares prompt or model changes with pass rates and cost | yes |
+| `prompt-engineer` | Turns requirements into a versioned prompt with examples and eval cases; iterates on pass rates | yes |
 | `security-auditor` | OWASP API Top 10, secrets, injection, crypto, settings, dependencies; runs the security and dependency checkers | no |
 
 ### Hooks: automatic guard rails
@@ -216,10 +260,10 @@ python-craft-kit/
 | `ai_gate` | after edits | Runs the AI/LLM checker (PCA101-107) on the edited file | ✓ | ✓ | ✓ |
 | `dependency_gate` | after edits to dependency files | Live PyPI check: no lower bound, floor behind latest, known vulnerabilities (silent offline) | ✓ | ✓ | ✓ |
 | `secret_scan` | after edits | Finds AWS/GitHub/Stripe/... keys, private keys, passwords, credentialed URLs (never echoes them) | ✓ | ✓ | ✓ |
-| `stop_quality_gate` | agent finishes | ruff, mypy, pytest (+coverage floor), design, security and AI checks on changed files, **tests required for changed modules**, dependency check + pip-audit when dependencies changed; the agent keeps working until green | ✓ | ✓ | ✓ |
+| `stop_quality_gate` | agent finishes | ruff, mypy, pytest (+coverage floor), design, security and AI checks on changed files, **tests required for changed modules**, **module docs for changed packages**, dependency check + pip-audit when dependencies changed; the agent keeps working until green | ✓ | ✓ | ✓ |
 
 Escape hatches: `PYCRAFT_ALLOW_PROTECTED=1`, `PYCRAFT_ALLOW_DANGEROUS=1`,
-`PYCRAFT_STOP_CHECKS=ruff,mypy,pytest,design,security,ai,tests,deps` (any subset, or `off`),
+`PYCRAFT_STOP_CHECKS=ruff,mypy,pytest,design,security,ai,tests,docs,deps` (any subset, or `off`),
 `# pycraft: allow-secret`, `# security: ignore[PCSxxx] <reason>`, `# ai: ignore[PCAxxx] <reason>` and
 `# deps: ignore[PCVxxx] <reason>` on a line. `PYCRAFT_PYPI_URL` points the
 dependency check at a mirror; `PYCRAFT_CACHE_DIR` moves its 24-hour cache.
@@ -252,7 +296,7 @@ project's own ruff, mypy and pytest (via `uv run` when there's a `uv.lock`).
 /plugin marketplace add <github-user>/python-craft-kit
 /plugin install python-craft@python-craft-kit
 ```
-Skills, agents and all nine hooks come with the plugin. Skills are namespaced,
+Skills, agents and all ten hooks come with the plugin. Skills are namespaced,
 e.g. `/python-craft:python-rest-api`.
 
 ### Option C: user-level for Codex and Cursor
@@ -281,6 +325,8 @@ Use the quality-fixer agent on the billing package.
 Add a "chat with our docs" endpoint using Claude.          → ai-architect, python-rag, python-llm-apps
 Our agent sometimes loops and costs too much.              → python-ai-agents (budgets), python-ai-observability
 Is the new prompt better than the old one?                 → eval-engineer, python-ai-evals
+Write a prompt that triages support emails into teams.     → prompt-engineer, python-prompt-design
+Document the billing package with diagrams.                → docs-writer, python-module-docs
 ```
 
 ## Learn from the example
@@ -315,7 +361,7 @@ uv run support-assistant eval
 ## Develop the kit
 
 ```bash
-uv sync && make check     # hooks: ruff + mypy --strict + 206 tests; both examples: full gate
+uv sync && make check     # hooks: ruff + mypy --strict + 234 tests; both examples: full gate
 make sync-tools           # after editing a checker: refresh the copies in the examples and template
 ```
 

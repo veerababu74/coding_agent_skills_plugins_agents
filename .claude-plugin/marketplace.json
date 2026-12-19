@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Production-grade Python: SOLID, design patterns, clean architecture, secure and observable AI features.",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "plugins": [
     {
       "name": "python-craft",
       "source": "./plugins/python-craft",
-      "description": "Production-grade Python where every class and function follows SOLID and the right design pattern, enforced by checkers after each edit: design, security, dependencies (live PyPI) and AI/LLM code. 16 skills (REST APIs, testing, security, fixing legacy code, LLM apps, RAG, agents, AI observability and evals), 11 sub-agents, 10 quality and safety hooks.",
-      "version": "1.4.0",
+      "description": "Production-grade Python where every class and function follows SOLID and the right design pattern, enforced by checkers after each edit: design, security, dependencies (live PyPI) and AI/LLM code. 18 skills (REST APIs, testing, security, fixing legacy code, LLM apps, RAG, agents, AI observability and evals, prompt design, module docs with Mermaid diagrams), 12 sub-agents, 10 quality and safety hooks.",
+      "version": "1.5.0",
       "category": "development",
       "keywords": [
         "python",
@@ -30,7 +30,10 @@
         "rag",
         "ai-agents",
         "observability",
-        "evals"
+        "evals",
+        "prompt-engineering",
+        "documentation",
+        "mermaid"
       ]
     }
   ]

@@ -34,7 +34,8 @@ AI_LIBRARIES = (
 )  # fmt: skip
 AI_HINT = (
     "AI/LLM code ({libraries}) -> python-llm-apps skill (+ python-rag, python-ai-agents, "
-    "python-ai-observability, python-ai-evals); ai-architect / eval-engineer agents; "
+    "python-ai-observability, python-ai-evals, python-prompt-design); ai-architect / "
+    "eval-engineer / prompt-engineer agents; "
     "ai_check runs after each edit (PCA codes)"
 )
 HOOKS_DIR = Path(__file__).resolve().parent
@@ -85,7 +86,13 @@ def main() -> None:
             "python-docs-comments, python-testing, python-security, python-dependencies, "
             "python-code-review, python-refactor, python-fix, python-scaffold, "
             "python-llm-apps, python-rag, python-ai-agents, python-ai-observability, "
-            "python-ai-evals."
+            "python-ai-evals, python-prompt-design, python-module-docs."
+        ),
+        (
+            "- Document every package you add or change: "
+            f"`python3 {HOOKS_DIR}/module_docs.py outline` creates the page and its generated "
+            "reference; write the overview, flow diagrams per scenario and examples "
+            "(python-module-docs skill). The stop hook checks them (PDC codes)."
         ),
         (
             "- Never write a library version from memory: before adding or upgrading one run "
