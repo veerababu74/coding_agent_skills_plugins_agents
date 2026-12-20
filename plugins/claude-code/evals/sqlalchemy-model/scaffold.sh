@@ -15,3 +15,11 @@ mkdir -p src/shop
 cat > src/shop/__init__.py <<'EOF'
 """Online shop backend."""
 EOF
+mkdir -p migrations/versions
+cat > alembic.ini <<'EOF'
+[alembic]
+script_location = migrations
+EOF
+cat > migrations/env.py <<'EOF'
+"""Alembic environment: autogenerate compares against shop.models (Base.metadata)."""
+EOF

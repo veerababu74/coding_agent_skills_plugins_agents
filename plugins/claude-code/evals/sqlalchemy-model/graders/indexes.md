@@ -1,7 +1,7 @@
 ---
 type: regex
-pattern: 'declarative_base\('
-match: not_contains
+pattern: 'index\s*=\s*True|Index\('
+match: contains
 target:
   source: file
   path: src/shop/models.py

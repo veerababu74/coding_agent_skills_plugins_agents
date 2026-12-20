@@ -1,8 +1,8 @@
 ---
 type: regex
-pattern: 'timeout'
+pattern: 'ondelete\s*='
 match: contains
 target:
   source: file
-  path: src/fetcher/download.py
+  path: src/shop/models.py
 ---

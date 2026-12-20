@@ -1,8 +1,8 @@
 ---
 type: regex
-pattern: 'timezone\s*=\s*True'
+pattern: 'TaskGroup'
 match: contains
 target:
   source: file
-  path: src/shop/models.py
+  path: src/fetcher/download.py
 ---

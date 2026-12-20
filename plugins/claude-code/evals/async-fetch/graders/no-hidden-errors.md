@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'time\.sleep'
+pattern: 'return_exceptions\s*=\s*True'
 match: not_contains
 target:
   source: file

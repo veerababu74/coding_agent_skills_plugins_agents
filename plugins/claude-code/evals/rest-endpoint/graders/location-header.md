@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'ProductService'
+pattern: 'Location'
 match: contains
 target:
   source: file

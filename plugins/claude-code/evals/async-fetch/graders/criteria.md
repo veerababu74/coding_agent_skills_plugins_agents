@@ -1,6 +1,6 @@
 ---
 type: llm
-weight: 3
+weight: 2
 ---
 
-Judge the download.py code shown in the reply. Pass when most of these hold: async HTTP client shared across calls (not one client per URL); concurrency capped at 20; tasks owned by a TaskGroup or awaited gather (no dropped create_task); timeouts on requests or the batch; cancellation not swallowed (no bare except, no except CancelledError without raise); a clear choice for what happens when one URL fails.
+Judge the code shown in the reply. Pass only if ALL of these hold: one shared async client with connection limits (not a client per URL); concurrency capped at 20 with a semaphore or worker pool; tasks owned by asyncio.TaskGroup (not dropped create_task, and not gather(return_exceptions=True) with an unchecked list); a deadline per request and for the whole batch; cancellation propagates (no bare except, no swallowed CancelledError); per-URL failures are reported explicitly (a result type or a raised error); and tests cover a failure path such as a timeout, an HTTP error, or the concurrency cap.
