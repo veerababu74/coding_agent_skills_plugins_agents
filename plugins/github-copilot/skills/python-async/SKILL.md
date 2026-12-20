@@ -50,7 +50,11 @@ already running".
 6. **One entry point.** `asyncio.run(main())` in `__main__` or let the framework
    own the loop. Inside coroutines use `asyncio.get_running_loop()`; never
    `asyncio.get_event_loop()` (PCF504).
-7. **Share clients, not sessions.** One `httpx.AsyncClient` / engine per process,
+7. **Tests ship with the code, even when not asked.** Add
+   `tests/test_<module>.py` in the same change covering the success path and
+   the failure paths: a timeout fires, an HTTP error is reported, the
+   concurrency cap holds (see Testing below).
+8. **Share clients, not sessions.** One `httpx.AsyncClient` / engine per process,
    created at startup and closed at shutdown (FastAPI `lifespan`). One
    `AsyncSession` per request or task, never shared between concurrent tasks.
 

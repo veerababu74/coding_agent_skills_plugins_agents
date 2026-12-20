@@ -30,4 +30,5 @@ Highest-impact rules while editing:
 - **Never**: mutable default args, global mutable state, bare `except`, commented-out
   code, `utils.py` dumping grounds, Singletons, patterns without a named problem.
 
+New or changed code ships with tests in `tests/` in the same change, even when not asked.
 After editing, run `ruff format`, `ruff check --fix`, `mypy`, `pytest` and fix findings.

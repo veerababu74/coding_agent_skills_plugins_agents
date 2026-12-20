@@ -101,6 +101,10 @@ def main() -> None:
             "python-pydantic, python-langchain-langgraph, python-google-adk, python-async."
         ),
         (
+            "- New or changed code ships with tests in the same change, even when not asked: "
+            "tests/test_<module>.py covering success and failure paths (python-testing skill)."
+        ),
+        (
             "- Document every package you add or change: "
             f"`python3 {HOOKS_DIR}/module_docs.py outline` creates the page and its generated "
             "reference; write the overview, flow diagrams per scenario and examples "

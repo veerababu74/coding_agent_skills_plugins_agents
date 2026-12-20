@@ -99,7 +99,8 @@ inheritance (max 2 levels). No Singletons, no Service Locator.
 - Integration tests for each adapter against real infrastructure.
 - One behaviour per test, AAA layout, `test_<unit>_<behaviour>_<condition>` names.
 - Every bug fix starts with a failing test. Coverage floor 85%.
-- New or changed modules ship with tests in the same change (the stop gate checks).
+- New or changed modules ship with tests in the same change, even when not asked (the stop gate
+  checks).
 - Contract tests for every Protocol with several implementations; hypothesis for invariants.
 - API tests cover 401/404/422 and the problem+json error body, not only the happy path.
 

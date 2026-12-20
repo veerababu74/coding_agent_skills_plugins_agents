@@ -1,6 +1,6 @@
 ---
 name: python-rest-api
-description: Design and review REST APIs in FastAPI, Flask or Django/DRF - URLs, status codes, schemas, errors, pagination, auth. Use for any HTTP endpoint, router, view, serializer or API review.
+description: Add, change or review REST endpoints in FastAPI, Flask or Django/DRF - routes, status codes, Location, problem details, schemas, auth, tests. Use whenever adding or changing an HTTP endpoint, route, router, view or serializer.
 ---
 
 # Production REST APIs in Python
@@ -29,9 +29,28 @@ serializers or ORM models. That one rule is what lets an API grow from 5 to
    (see the `python-logging` skill).
 6. **Document**: summary, description, response models, error responses and
    examples on every endpoint (see the `python-docs-comments` skill).
-7. **Test** through the HTTP layer with the framework's test client and
-   fake dependencies, plus unit tests for services.
+7. **Write the tests in the same change, even when not asked**:
+   `tests/test_<resource>_api.py` drives the endpoint through the framework's
+   test client with fake dependencies and covers the success response
+   (status, body, `Location` on create) and every mapped error (404, 409,
+   422 as problem+json). Add unit tests for any new service logic.
 8. Run the project gates (ruff, mypy, pytest).
+
+## Create endpoints (POST) at a glance
+
+```python
+@router.post("", status_code=status.HTTP_201_CREATED, response_model=ProductOut)
+def create_product(
+    body: ProductIn, service: ProductServiceDep, request: Request, response: Response
+) -> ProductOut:
+    product = service.create(body.name, body.price, body.stock)
+    response.headers["Location"] = str(request.url_for("get_product", product_id=product.id))
+    return ProductOut.from_domain(product)
+```
+
+`ProductServiceDep = Annotated[ProductService, Depends(get_product_service)]`;
+`DuplicateProductError` becomes `409 application/problem+json` in the app's
+exception handlers, not in the route.
 
 ## Non-negotiables
 
