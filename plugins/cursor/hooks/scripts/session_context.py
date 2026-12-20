@@ -18,10 +18,21 @@ from pathlib import Path
 from _hooklib import add_context, allow, read_event
 
 FRAMEWORK_HINTS: dict[str, str] = {
-    "fastapi": "FastAPI -> python-rest-api skill, references/fastapi.md",
-    "flask": "Flask -> python-rest-api skill, references/flask.md",
-    "django": "Django -> python-rest-api skill, references/django.md",
-    "djangorestframework": "Django REST Framework -> references/django.md",
+    "fastapi": (
+        "FastAPI: load the python-rest-api skill before adding or changing any endpoint. "
+        "Create = 201 + Location header; domain errors -> application/problem+json in one "
+        "exception handler; services injected with Annotated[..., Depends()]; TestClient "
+        "tests for the success response and every error"
+    ),
+    "flask": (
+        "Flask: load the python-rest-api skill (references/flask.md) before adding or "
+        "changing any route; 201 + Location on create, problem+json errors, test-client tests"
+    ),
+    "django": (
+        "Django: load the python-rest-api skill (references/django.md) before adding or "
+        "changing any view or serializer; thin views over services, test-client tests"
+    ),
+    "djangorestframework": "Django REST Framework -> python-rest-api skill, references/django.md",
     "sqlalchemy": (
         "SQLAlchemy -> python-sqlalchemy skill (typed models, repositories, Alembic); "
         "data-architect agent"
