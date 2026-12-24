@@ -32,6 +32,7 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
 SOURCE = KIT / "plugins" / "claude-code"
+PANEL = KIT / "plugins" / "claude-code-panel"
 CURSOR_RULES = KIT / "cursor" / "rules"
 CURSOR_HOOKS = KIT / "cursor" / "hooks.json"
 
@@ -306,6 +307,17 @@ def build_marketplaces(root: Path, manifest: Manifest) -> None:
         "category": "development",
         "keywords": manifest.keywords,
     }
+    panel = json.loads((PANEL / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    claude_catalog["plugins"].append(  # type: ignore[attr-defined]
+        {
+            "name": panel["name"],
+            "source": "./plugins/claude-code-panel",
+            "description": f"{panel['description']}. Needs the python-craft plugin.",
+            "version": panel["version"],
+            "category": "development",
+            "keywords": ["python", "python-craft", "panel", "ui", "modes"],
+        }
+    )
     write_json(root / ".claude-plugin" / "marketplace.json", claude_catalog)
     write_json(
         root / ".cursor-plugin" / "marketplace.json",

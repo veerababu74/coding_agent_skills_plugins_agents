@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Production-grade Python: SOLID, design patterns, clean architecture, SQLAlchemy, Pydantic, LangChain/LangGraph, Google ADK, secure and observable AI features.",
-    "version": "1.8.0"
+    "version": "1.8.1"
   },
   "plugins": [
     {
       "name": "python-craft",
       "source": "./plugins/claude-code",
       "description": "Production-grade Python where every class and function follows SOLID and the right design pattern, enforced by checkers after each edit: design, security, dependencies (live PyPI), AI/LLM code and frameworks (SQLAlchemy, Pydantic, LangChain, LangGraph, Google ADK, asyncio). 23 skills (REST APIs, testing, security, fixing legacy code, SQLAlchemy models and migrations, Pydantic v2, LangChain/LangGraph, Google ADK, LLM apps, RAG, agents, AI observability and evals, prompt design, module docs with Mermaid diagrams, async and concurrency), 13 sub-agents, 12 quality and safety hooks (one makes sure a skill is loaded before the first Python edit), and off/lite/full modes (/python-craft:mode).",
-      "version": "1.8.0",
+      "version": "1.8.1",
       "category": "development",
       "keywords": [
         "python",
@@ -42,6 +42,20 @@
         "asyncio",
         "concurrency",
         "pre-commit"
+      ]
+    },
+    {
+      "name": "python-craft-panel",
+      "source": "./plugins/claude-code-panel",
+      "description": "A bar above the prompt for python-craft: Off / Lite / Full buttons, the current mode, the skill loaded this session and the last check result. Needs the python-craft plugin.",
+      "version": "1.0.0",
+      "category": "development",
+      "keywords": [
+        "python",
+        "python-craft",
+        "panel",
+        "ui",
+        "modes"
       ]
     }
   ]

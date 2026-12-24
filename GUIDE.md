@@ -575,6 +575,9 @@ from the repository, since it doesn't install plugins.
 | `full` (default) | Everything, including "load a skill before the first Python edit" and the final quality gate |
 
 In Claude Code type `/python-craft:mode lite` (or `off`, `full`, `status`).
+Or install the panel, a bar above the prompt with Off / Lite / Full buttons
+and a status line (mode, skill loaded, last check):
+`/plugin install python-craft-panel@python-craft-kit`.
 Add `--all-projects` to make it your default everywhere. Per-project installs
 use `/python-craft-mode`. In Cursor and Copilot, create
 `.claude/python-craft.json` containing `{"mode": "lite"}` in the project, or

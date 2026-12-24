@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Production-grade Python: SOLID, design patterns, clean architecture, SQLAlchemy, Pydantic, LangChain/LangGraph, Google ADK, secure and observable AI features.",
-    "version": "1.8.0"
+    "version": "1.8.1"
   },
   "plugins": [
     {
       "name": "python-craft",
       "source": "./plugins/github-copilot",
       "description": "Production-grade Python skills, agents and hooks for GitHub Copilot.",
-      "version": "1.8.0"
+      "version": "1.8.1"
     }
   ]
 }

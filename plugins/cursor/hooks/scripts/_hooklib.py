@@ -38,11 +38,15 @@ import shlex
 import shutil
 import subprocess
 import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NoReturn
 
 BLOCK_EXIT_CODE = 2
+
+STATUS_DIR = Path(".claude") / "python-craft" / "sessions"  # under the home directory
+_SESSION_ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 
 MODES = ("off", "lite", "full")
 DEFAULT_MODE = "full"
@@ -204,6 +208,38 @@ def _command(raw: dict[str, object], tool_input: dict[str, object]) -> str:
 # ------------------------------------------------------------------ answers
 
 
+def record_status(event: HookEvent, kind: str, message: str) -> None:
+    """Note this hook's answer in the session's status file, for the python-craft panel.
+
+    ``~/.claude/python-craft/sessions/<session_id>.json`` keeps a count per hook
+    and the last answer. Best effort: any failure is ignored.
+    """
+    session_id = event.raw.get("session_id")
+    if not isinstance(session_id, str) or not _SESSION_ID.match(session_id):
+        return
+    try:
+        path = Path.home() / STATUS_DIR / f"{session_id}.json"
+        try:
+            status = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            status = {}
+        if not isinstance(status, dict):
+            status = {}
+        hook = Path(sys.argv[0]).stem
+        saved = status.get("counts")
+        counts: dict[str, int] = saved if isinstance(saved, dict) else {}
+        counts[hook] = int(counts.get(hook, 0)) + 1
+        first_line = next((line for line in message.splitlines() if line.strip()), "")
+        status.update(
+            counts=counts,
+            last={"hook": hook, "kind": kind, "summary": first_line[:200], "at": time.time()},
+        )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(status), encoding="utf-8")
+    except (OSError, ValueError, TypeError):
+        return
+
+
 def allow() -> NoReturn:
     """Let the action proceed silently."""
     sys.exit(0)
@@ -211,6 +247,7 @@ def allow() -> NoReturn:
 
 def deny(event: HookEvent, reason: str) -> NoReturn:
     """Block a pending action (pre-tool hooks) and tell the agent why."""
+    record_status(event, "blocked", reason)
     if event.dialect == CURSOR:
         print(json.dumps({"permission": "deny", "user_message": reason, "agent_message": reason}))
         sys.exit(0)
@@ -223,6 +260,7 @@ def deny(event: HookEvent, reason: str) -> NoReturn:
 
 def feedback(event: HookEvent, message: str) -> NoReturn:
     """Report a problem after an action so the agent fixes it (post-edit hooks)."""
+    record_status(event, "findings", message)
     if event.dialect == COPILOT:
         # Copilot shows a post-tool hook's stderr to the user only; the model reads this.
         print(json.dumps({"additionalContext": message}))
@@ -243,6 +281,7 @@ def add_context(event: HookEvent, text: str) -> NoReturn:
 
 def keep_working(event: HookEvent, reason: str) -> NoReturn:
     """Ask the agent to continue instead of stopping (Stop hooks)."""
+    record_status(event, "keep-working", reason)
     if event.dialect == CURSOR:
         print(json.dumps({"followup_message": reason}))
     else:

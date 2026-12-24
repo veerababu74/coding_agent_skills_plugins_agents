@@ -203,3 +203,32 @@ def test_unknown_or_broken_settings_mean_full(
     (tmp_path / ".claude" / "python-craft.json").write_text("{not json")
 
     assert craft_mode(tmp_path) == "full"
+
+
+# ------------------------------------------------------------------ panel status file
+
+
+def test_hook_answers_are_recorded_for_the_panel(tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    source = tmp_path / "repo.py"
+    source.write_text(SQL_INJECTION)
+    event = {**post_edit(source), "session_id": "abc-123"}
+
+    run_hook("security_gate.py", event, env={"HOME": str(home)})
+    run_hook("security_gate.py", event, env={"HOME": str(home)})
+
+    status = json.loads((home / ".claude/python-craft/sessions/abc-123.json").read_text())
+    assert status["counts"] == {"security_gate": 2}
+    assert status["last"]["hook"] == "security_gate"
+    assert status["last"]["kind"] == "findings"
+
+
+def test_unsafe_session_ids_write_nothing(tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    source = tmp_path / "repo.py"
+    source.write_text(SQL_INJECTION)
+    event = {**post_edit(source), "session_id": "../../etc/x"}
+
+    run_hook("security_gate.py", event, env={"HOME": str(home)})
+
+    assert not (home / ".claude").exists()

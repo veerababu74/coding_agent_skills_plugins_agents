@@ -6,3 +6,4 @@ __pycache__/
 .coverage
 uv.lock
 plugins/claude-code/evals/results/
+plugins/claude-code-panel/.claude-plugin/types/

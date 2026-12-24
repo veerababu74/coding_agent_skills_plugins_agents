@@ -21,7 +21,7 @@ tool's formats:
 
 | Tool | Marketplace file | Plugin folder | What you get |
 |---|---|---|---|
-| Claude Code | `.claude-plugin/marketplace.json` | `plugins/claude-code/` | 23 skills, 13 agents, 12 hooks, off/lite/full modes |
+| Claude Code | `.claude-plugin/marketplace.json` | `plugins/claude-code/` (+ optional `plugins/claude-code-panel/`) | 23 skills, 13 agents, 12 hooks, off/lite/full modes, mode panel |
 | Cursor | `.cursor-plugin/marketplace.json` | `plugins/cursor/` | 23 skills, 13 agents, 16 rules, 9 hooks |
 | GitHub Copilot | `.github/plugin/marketplace.json` | `plugins/github-copilot/` | 23 skills, 13 agents, 11 hooks |
 
@@ -478,6 +478,14 @@ install the command is `/python-craft-mode`. The mode is saved in
 `.claude/python-craft.json` (project) or `~/.claude/python-craft.json`
 (user), and the `PYCRAFT_MODE` environment variable overrides both. The same
 files and variable work for Cursor, Copilot and Codex hooks.
+
+**Prefer buttons?** Install the optional panel, a bar above the prompt with
+**Off / Lite / Full** buttons, the current mode and where it comes from, the
+skill loaded this session and the last check result:
+
+```text
+/plugin install python-craft-panel@python-craft-kit
+```
 
 **Why `full` blocks the first Python edit.** Claude loads a skill only when
 it decides your request needs one, and it often starts coding without it. In

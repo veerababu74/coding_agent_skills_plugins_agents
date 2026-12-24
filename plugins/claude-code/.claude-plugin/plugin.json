@@ -1,6 +1,6 @@
 {
   "name": "python-craft",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Production-grade Python where every class and function follows SOLID and the right design pattern, enforced by checkers after each edit: design, security, dependencies (live PyPI), AI/LLM code and frameworks (SQLAlchemy, Pydantic, LangChain, LangGraph, Google ADK, asyncio). 23 skills (REST APIs, testing, security, fixing legacy code, SQLAlchemy models and migrations, Pydantic v2, LangChain/LangGraph, Google ADK, LLM apps, RAG, agents, AI observability and evals, prompt design, module docs with Mermaid diagrams, async and concurrency), 13 sub-agents, 12 quality and safety hooks (one makes sure a skill is loaded before the first Python edit), and off/lite/full modes (/python-craft:mode).",
   "author": {
     "name": "python-craft-kit maintainers"

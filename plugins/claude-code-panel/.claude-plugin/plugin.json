@@ -1,0 +1,12 @@
+{
+  "name": "python-craft-panel",
+  "version": "1.0.0",
+  "description": "A bar above the prompt for python-craft: Off / Lite / Full buttons, the current mode, the skill loaded this session and the last check result",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "python-craft-kit maintainers"
+  },
+  "homepage": "https://github.com/veerababu74/coding_agent_skills_plugins_agents",
+  "repository": "https://github.com/veerababu74/coding_agent_skills_plugins_agents"
+}
