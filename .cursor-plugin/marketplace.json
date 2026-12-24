@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Production-grade Python: SOLID, design patterns, clean architecture, SQLAlchemy, Pydantic, LangChain/LangGraph, Google ADK, secure and observable AI features.",
-    "version": "1.7.0"
+    "version": "1.7.1"
   },
   "plugins": [
     {
       "name": "python-craft",
       "source": "./plugins/cursor",
       "description": "Production-grade Python skills, agents, rules and hooks for Cursor.",
-      "version": "1.7.0"
+      "version": "1.7.1"
     }
   ]
 }
