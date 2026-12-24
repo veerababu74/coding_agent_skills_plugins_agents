@@ -1,7 +1,7 @@
 {
   "name": "python-craft",
   "description": "Production-grade Python for GitHub Copilot: SOLID, design patterns, REST APIs, SQLAlchemy, Pydantic, LangChain/LangGraph, Google ADK, testing, security and AI features. 23 skills, 13 agents and 11 hooks that check every edit.",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "author": {
     "name": "python-craft-kit maintainers"
   },

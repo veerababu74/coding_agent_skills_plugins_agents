@@ -39,7 +39,7 @@ def run_hook(
         text=True,
         check=False,
         cwd=cwd,
-        env={**os.environ, **(env or {})},
+        env={**os.environ, "PYCRAFT_MODE": "full", **(env or {})},
         timeout=300,
     )
     return HookResult(result.returncode, result.stdout, result.stderr)

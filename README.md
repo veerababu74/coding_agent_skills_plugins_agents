@@ -21,7 +21,7 @@ tool's formats:
 
 | Tool | Marketplace file | Plugin folder | What you get |
 |---|---|---|---|
-| Claude Code | `.claude-plugin/marketplace.json` | `plugins/claude-code/` | 23 skills, 13 agents, 11 hooks |
+| Claude Code | `.claude-plugin/marketplace.json` | `plugins/claude-code/` | 23 skills, 13 agents, 12 hooks, off/lite/full modes |
 | Cursor | `.cursor-plugin/marketplace.json` | `plugins/cursor/` | 23 skills, 13 agents, 16 rules, 9 hooks |
 | GitHub Copilot | `.github/plugin/marketplace.json` | `plugins/github-copilot/` | 23 skills, 13 agents, 11 hooks |
 
@@ -400,7 +400,7 @@ python-craft-kit/
 │   │   ├── agents/                     # 13 sub-agents (below)
 │   │   └── hooks/
 │   │       ├── hooks.json              # Claude Code wiring
-│   │       ├── scripts/                # 11 hooks; design/security/dependency/AI/framework/docs checkers
+│   │       ├── scripts/                # 12 hooks; design/security/dependency/AI/framework/docs checkers
 │   │       └── tests/                  # 306 tests, hooks run as real subprocesses in every tool's format
 │   ├── cursor/                         # generated: .cursor-plugin/plugin.json, skills, agents, rules, hooks
 │   └── github-copilot/                 # generated: plugin.json, skills, *.agent.md, hooks
@@ -462,10 +462,37 @@ python-craft-kit/
 | `data-architect` | Designs SQLAlchemy models, constraints, indexes, transactions, repositories and migrations; reviews data layers | no |
 | `security-auditor` | OWASP API Top 10, secrets, injection, crypto, settings, dependencies; runs the security and dependency checkers | no |
 
+### Modes: off, lite, full
+
+Choose how much Python Craft does, per project or for all your projects:
+
+| Mode | What runs |
+|---|---|
+| `off` | Only the safety guards: protected files and dangerous shell commands are still blocked |
+| `lite` | Safety guards, session hints, and ruff, security and secret checks after each edit |
+| `full` (default) | Everything: a skill must be loaded before the first Python edit, every check after each edit, and the final quality gate |
+
+Switch in Claude Code with **`/python-craft:mode off`**, `lite`, `full` or
+`status` (add `--all-projects` to change your default). With a per-project
+install the command is `/python-craft-mode`. The mode is saved in
+`.claude/python-craft.json` (project) or `~/.claude/python-craft.json`
+(user), and the `PYCRAFT_MODE` environment variable overrides both. The same
+files and variable work for Cursor, Copilot and Codex hooks.
+
+**Why `full` blocks the first Python edit.** Claude loads a skill only when
+it decides your request needs one, and it often starts coding without it. In
+`full` mode the `skill_gate` hook stops the first `.py` edit of a session
+until a python-craft skill is loaded, and names the one that fits the file
+(`api/` -> `python-rest-api`, `models.py` -> `python-sqlalchemy`,
+`async def` -> `python-async`...). Claude loads it and retries on its own. In
+the evals, a skill then loaded in 15 of 15 runs. Turn just this check off with
+`PYCRAFT_SKILL_GATE=off`.
+
 ### Hooks: automatic guard rails
 | Hook | When | Does | Claude | Codex | Cursor | Copilot |
 |---|---|---|:-:|:-:|:-:|:-:|
 | `session_context` | session start | Detects FastAPI/Flask/Django/SQLAlchemy/Celery, AI libraries (anthropic, openai, LangChain/LangGraph, LlamaIndex, vector stores...) and tooling; tells the agent which skill or reference to use | ✓ | ✓ | – | ✓ |
+| `skill_gate` | before the first Python edit | Blocks it until a python-craft skill is loaded, and names the skill that fits the file (full mode only) | ✓ | – | – | – |
 | `protect_files` | before edits | Blocks `.env`, keys, credentials, lock files, `.git/`, **committed migrations** | ✓ | ✓ | – | ✓ |
 | `guard_bash` | before shell | Blocks `rm -rf /`, force-push, `reset --hard`, `--no-verify`, `curl \| sh`, `DROP TABLE`, ... | ✓ | ✓ | ✓ | ✓ |
 | `design_gate` | after edits | Runs the SOLID/design checker on the edited file; the agent fixes findings immediately | ✓ | ✓ | ✓ | ✓ |

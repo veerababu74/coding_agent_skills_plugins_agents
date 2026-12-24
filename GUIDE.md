@@ -241,7 +241,7 @@ plugins/claude-code/
 ├── .claude-plugin/plugin.json    # name, version, description
 ├── skills/                       # 23 skills
 ├── agents/                       # 13 agents
-└── hooks/hooks.json + scripts/   # 11 hooks
+└── hooks/hooks.json + scripts/   # 12 hooks
 ```
 
 **Why we need it:** without a plugin, everyone copies folders by hand and the
@@ -389,10 +389,11 @@ Notice who does what:
   `eval-engineer`, `prompt-engineer`.
 - **Reviewers (read-only):** `python-reviewer`, `api-reviewer`, `security-auditor`.
 
-**11 hooks**
+**12 hooks**
 
 - Session start: `session_context`.
-- Before actions: `protect_files`, `guard_bash`.
+- Before actions: `protect_files`, `guard_bash`, and in Claude Code
+  `skill_gate` (a skill must be loaded before the first Python edit).
 - After every edit: `python_quality_gate` (ruff), `design_gate`,
   `security_gate`, `ai_gate`, `framework_gate`, `dependency_gate` (live
   PyPI check), `secret_scan`.
@@ -565,7 +566,21 @@ from the repository, since it doesn't install plugins.
 - Copilot CLI also reads `.claude/settings.json`. If a repository has both the
   Claude Code and Copilot hooks, Copilot CLI runs both sets.
 
-### 5.4 Checking code that people write: pre-commit and GitHub Action
+### 5.4 Turning Python Craft down or off: modes
+
+| Mode | What runs |
+|---|---|
+| `off` | Only the safety guards (protected files, dangerous shell commands) |
+| `lite` | Safety guards, session hints, and ruff, security and secret checks after each edit |
+| `full` (default) | Everything, including "load a skill before the first Python edit" and the final quality gate |
+
+In Claude Code type `/python-craft:mode lite` (or `off`, `full`, `status`).
+Add `--all-projects` to make it your default everywhere. Per-project installs
+use `/python-craft-mode`. In Cursor and Copilot, create
+`.claude/python-craft.json` containing `{"mode": "lite"}` in the project, or
+set the environment variable `PYCRAFT_MODE=lite`.
+
+### 5.5 Checking code that people write: pre-commit and GitHub Action
 
 Hooks only run when an AI tool edits a file. A developer typing code by hand
 never triggers them. To hold everyone to the same standard, run the same
@@ -1096,7 +1111,8 @@ If it's checkable by a program, make it a hook too.
 
 | Problem | Likely cause and fix |
 |---|---|
-| A skill is never used | Its `description` doesn't match how you ask. Add the words you'd naturally type and a "Use when..." sentence. Start a new chat after editing. Or call it by name |
+| A skill is never used | Claude loads skills only when it decides they're needed. Make sure the mode is `full` (`/python-craft:mode status`): then the first Python edit is blocked until a skill is loaded. For your own skills, put the words you'd naturally type in the `description`, with a "Use when..." sentence. Or call it by name |
+| Checks get in the way | Switch to `/python-craft:mode lite` (fewer checks) or `off` (only the safety guards), for one project or with `--all-projects` |
 | Hooks don't run | Claude Code: check `/hooks`; make sure `python3 --version` is 3.11+. Codex asks you to approve new hooks (`/hooks`). Cursor: check *Settings → Hooks* and its log |
 | A hook blocks something legitimate | Read its message: it names the safe alternative. Escape hatches: `PYCRAFT_ALLOW_PROTECTED=1`, `PYCRAFT_ALLOW_DANGEROUS=1`, `PYCRAFT_STOP_CHECKS=...` |
 | The stop check never ends | It's reporting a real failing test or check. Read the reason, or run `make check` yourself to see it |

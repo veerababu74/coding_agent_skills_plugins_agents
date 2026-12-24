@@ -127,7 +127,11 @@ if $WANT_CLAUDE; then
     install_hook_scripts "$TARGET/.claude/hooks"
     merge_hooks_json "$PLUGIN_DIR/hooks/hooks.json" "$TARGET/.claude/settings.json" \
       '${CLAUDE_PLUGIN_ROOT}/hooks/scripts' '$CLAUDE_PROJECT_DIR/.claude/hooks'
-    log "11 hooks -> .claude/hooks/ + .claude/settings.json"
+    log "12 hooks -> .claude/hooks/ + .claude/settings.json"
+    mkdir -p "$TARGET/.claude/commands"
+    sed 's#/python-craft:mode#/python-craft-mode#g' "$PLUGIN_DIR/commands/mode.md" \
+      > "$TARGET/.claude/commands/python-craft-mode.md"
+    log "mode switch -> /python-craft-mode off|lite|full"
   fi
   install_or_append "$KIT_DIR/instructions/CLAUDE.md" "$TARGET/CLAUDE.md"
 fi

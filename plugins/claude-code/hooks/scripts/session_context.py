@@ -15,7 +15,7 @@ import re
 import tomllib
 from pathlib import Path
 
-from _hooklib import add_context, allow, read_event
+from _hooklib import add_context, allow, craft_mode, read_event
 
 FRAMEWORK_HINTS: dict[str, str] = {
     "fastapi": (
@@ -100,6 +100,8 @@ def main() -> None:
     tooling = ", ".join(tools) or "none configured (suggest the python-scaffold setup)"
     lines = [
         "Python project profile (from python-craft session hook):",
+        f"- python-craft mode: {craft_mode(event.cwd)} "
+        "(switch with /python-craft:mode off|lite|full)",
         f"- Layout: {layout}; package manager: {package_manager}",
         f"- Quality tools: {tooling}",
         *(f"- {hint}" for hint in frameworks),

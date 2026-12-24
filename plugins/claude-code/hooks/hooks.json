@@ -1,5 +1,5 @@
 {
-  "description": "python-craft quality and safety hooks: project profile on start, protected files and dangerous shell commands blocked, ruff (incl. security rules) + SOLID design check + security check + AI/LLM check + framework check (SQLAlchemy/Pydantic/LangChain/LangGraph/ADK) + secret scan after edits, live PyPI version/vulnerability check when dependencies change, full quality gate (tests, security, design, AI, deps) before finishing.",
+  "description": "python-craft quality and safety hooks: project profile on start, a python-craft skill loaded before the first Python edit, protected files and dangerous shell commands blocked, ruff (incl. security rules) + SOLID design check + security check + AI/LLM check + framework check (SQLAlchemy/Pydantic/LangChain/LangGraph/ADK) + secret scan after edits, live PyPI version/vulnerability check when dependencies change, full quality gate (tests, security, design, AI, deps) before finishing. Modes: /python-craft:mode off|lite|full.",
   "hooks": {
     "SessionStart": [
       {
@@ -19,6 +19,11 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/protect_files.py\"",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/skill_gate.py\"",
             "timeout": 15
           }
         ]
